@@ -1,0 +1,17 @@
+# Thư viện dùng để huấn luyện và đánh giá trên Google Colab (GPU)
+# Lưu ý: trên Google Colab đã cài sẵn TensorFlow + CUDA phù hợp với GPU,
+# nên chỉ cài bổ sung hoặc đảm bảo phiên bản tối thiểu để tránh xung đột môi trường.
+numpy>=1.26
+opencv-python-headless>=4.9
+pillow>=10.0
+pyyaml>=6.0
+scikit-learn>=1.4
+scikit-image>=0.22
+scipy>=1.11
+joblib>=1.3
+matplotlib>=3.8
+seaborn>=0.13
+pandas>=2.1
+tqdm>=4.66
+kaggle>=1.6
+tensorflow>=2.16

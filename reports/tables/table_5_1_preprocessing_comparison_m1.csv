@@ -1,0 +1,6 @@
+﻿variant,denoise,contrast,val_accuracy,val_f1_macro,val_f1_weighted,fit_time_sec
+Không tiền xử lý (chỉ Resize 64×64),none,none,97.13,94.67,97.06,87.7
+Khử nhiễu Gaussian (3×3),gaussian,none,97.05,94.49,96.97,55.34
+Khử nhiễu Bilateral (d=5),bilateral,none,96.57,93.97,96.49,53.18
+Tăng tương phản CLAHE (LAB-L),none,clahe,94.98,93.47,94.91,62.75
+Đầy đủ: Bilateral + CLAHE [Đề xuất],bilateral,clahe,95.22,92.99,95.12,60.63

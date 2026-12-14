@@ -1,0 +1,2 @@
+﻿model_key,display_name,num_params,weights_size_mb,preprocess_ms,infer_ms,total_ms,fps,device
+hog_svm,M1: HOG + SVM,9686124,42.91,0.89,6.75,7.65,130.79,Windows CPU (Intel64 Family 6 Model 170 Stepping)

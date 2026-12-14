@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VN-Sign AI — Nhận dạng Biển báo Giao thông Việt Nam</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Thanh điều hướng nổi gọn gàng (Floating Navbar) -->
+  <header class="navbar-wrap">
+    <nav class="navbar" aria-label="Điều hướng chính">
+      <a href="#recognize" class="brand" data-nav="recognize">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 19h20L12 2z" />
+            <path d="M12 9v4" />
+            <circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>VN-Sign AI</strong>
+          <small>52 lớp • QCVN 41:2019</small>
+        </span>
+      </a>
+
+      <div class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" data-tab="recognize" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+            <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Nhận dạng</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-tab="compare" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18" />
+            <rect x="7" y="10" width="3" height="7" rx="1" />
+            <rect x="12" y="6" width="3" height="11" rx="1" />
+            <rect x="17" y="13" width="3" height="4" rx="1" />
+          </svg>
+          <span>So sánh 3 mô hình</span>
+        </button>
+
+        <button type="button" class="nav-tab" data-tab="camera" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 10l4.55-2.27A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.89L15 14" />
+            <rect x="3" y="6" width="12" height="12" rx="2" />
+          </svg>
+          <span>Camera giả lập</span>
+        </button>
+      </div>
+
+      <div class="nav-actions">
+        <span class="status-pill" id="systemStatusPill" title="Trạng thái trọng số mô hình">
+          <span class="status-dot"></span>
+          <span id="systemStatusText">Đang kiểm tra…</span>
+        </span>
+        <button type="button" class="btn-help-icon" id="openHelpBtn" title="Hướng dẫn &amp; Giải thích thuật ngữ (?)" aria-label="Mở hướng dẫn và giải thích thuật ngữ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+          </svg>
+          <span>Trợ giúp</span>
+        </button>
+        <a class="btn-ghost-sm" href="/docs" target="_blank" rel="noopener" title="Tài liệu REST API Swagger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6" />
+            <polyline points="8 6 2 12 8 18" />
+          </svg>
+          <span>API</span>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- =================================================================== -->
+    <!-- MÀN HÌNH 1: NHẬN DẠNG BIỂN BÁO (BIỂN ĐÃ CẮT + ẢNH ĐƯỜNG PHỐ)        -->
+    <!-- =================================================================== -->
+    <section id="view-recognize" class="view active" aria-label="Nhận dạng biển báo">
+      <div class="workspace-grid">
+        <!-- Cột trái: Đầu vào & Cấu hình gọn -->
+        <aside class="panel input-panel">
+          <div class="panel-head">
+            <h2>Ảnh đầu vào</h2>
+            <button type="button" class="btn-outline-sm" id="openWebcamBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span>Webcam</span>
+            </button>
+          </div>
+
+          <!-- Bộ chuyển chế độ: Biển đã cắt vs Ảnh đường phố -->
+          <div class="mode-switch-row">
+            <div class="segmented" id="localizerSwitch" role="radiogroup" aria-label="Chế độ định vị ảnh">
+              <button type="button" class="seg-btn active" data-loc="full_image" aria-checked="true">
+                Biển đã cắt
+              </button>
+              <button type="button" class="seg-btn" data-loc="hsv_contour" aria-checked="false">
+                Ảnh đường phố
+              </button>
+            </div>
+            <button type="button" class="help-dot" data-help-tab="glossary" data-tip="Biển đã cắt: nhận dạng trực tiếp 1 biển báo (xem Grad-CAM & 5 bước tiền xử lý). Ảnh đường phố: tự tìm nhiều biển bằng lọc màu HSV + Morphology + Contour." aria-label="Giải thích chế độ định vị">?</button>
+          </div>
+
+          <!-- Vùng kéo thả / chọn ảnh -->
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Tải ảnh lên">
+            <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/bmp" hidden />
+            <div class="dropzone-empty" id="dropzoneEmpty">
+              <span class="dropzone-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+              </span>
+              <span class="dropzone-title">Kéo thả ảnh hoặc bấm để chọn</span>
+              <span class="dropzone-sub">JPG, PNG, WEBP</span>
+            </div>
+            <div class="dropzone-preview hidden" id="dropzonePreviewWrap">
+              <img id="previewImg" alt="Ảnh đầu vào đang nhận dạng" />
+              <div class="preview-overlay">
+                <span id="previewMeta"></span>
+                <span class="preview-change">Đổi ảnh</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dải đủ 52 ảnh mẫu (tất cả 52 lớp) kèm lọc nhóm & tìm nhanh -->
+          <div class="block" id="cropSamplesBlock">
+            <div class="block-label">
+              <span>Ảnh mẫu nhanh (52 loại)</span>
+              <span class="muted-count" id="sampleCountLabel"></span>
+            </div>
+            <div class="sample-tools">
+              <input
+                type="search"
+                id="sampleSearchInput"
+                class="sample-search-input"
+                placeholder="Tìm tên biển hoặc ID (vd: cấm rẽ, 38)…"
+                aria-label="Tìm trong 52 loại biển mẫu"
+              />
+              <div class="sample-filter-row" id="sampleGroupFilter" role="tablist" aria-label="Lọc theo nhóm biển">
+                <button type="button" class="sample-chip active" data-sgrp="all">Tất cả</button>
+                <button type="button" class="sample-chip" data-sgrp="Biển báo cấm">Cấm</button>
+                <button type="button" class="sample-chip" data-sgrp="Biển báo nguy hiểm">Nguy hiểm</button>
+                <button type="button" class="sample-chip" data-sgrp="Biển hiệu lệnh">Hiệu lệnh</button>
+                <button type="button" class="sample-chip" data-sgrp="Biển chỉ dẫn">Chỉ dẫn</button>
+              </div>
+            </div>
+            <div class="sample-strip" id="sampleStrip" aria-label="Danh sách 52 loại biển báo mẫu"></div>
+          </div>
+
+          <div class="block hidden" id="streetSamplesBlock">
+            <div class="block-label">
+              <span>Ảnh đường phố mẫu (Test)</span>
+              <span class="muted-count" id="streetSampleCountLabel"></span>
+            </div>
+            <div class="sample-strip street-strip" id="streetSampleStrip" aria-label="Danh sách ảnh đường phố mẫu"></div>
+          </div>
+
+          <!-- Chọn mô hình -->
+          <div class="block">
+            <div class="block-label"><span>Mô hình</span></div>
+            <div class="model-pills" id="modelSelector" role="radiogroup" aria-label="Chọn mô hình phân loại"></div>
+          </div>
+
+          <!-- Tùy chọn tiền xử lý & ngưỡng gọn trong 1 khung -->
+          <div class="block controls-box">
+            <div class="controls-mini-head">
+              <span>Tùy chỉnh xử lý</span>
+              <button type="button" class="help-dot" data-help-tab="glossary" data-tip="Bilateral: khử nhiễu giữ sắc cạnh. CLAHE: tăng sáng vùng tối không lệch màu. Grad-CAM: vùng ảnh CNN nhìn vào." aria-label="Giải thích Bilateral, CLAHE và Grad-CAM">?</button>
+            </div>
+            <div class="toggles-row">
+              <label class="toggle-chip">
+                <input type="checkbox" id="optDenoise" checked />
+                <span class="toggle-track"></span>
+                <span>Bilateral</span>
+              </label>
+              <label class="toggle-chip">
+                <input type="checkbox" id="optClahe" checked />
+                <span class="toggle-track"></span>
+                <span>CLAHE</span>
+              </label>
+              <label class="toggle-chip" id="gradcamToggleWrap">
+                <input type="checkbox" id="optGradcam" checked />
+                <span class="toggle-track"></span>
+                <span>Grad-CAM</span>
+              </label>
+            </div>
+
+            <div class="slider-row">
+              <label for="optThreshold">Ngưỡng tin cậy</label>
+              <button type="button" class="help-dot" data-help-tab="metrics" data-tip="Biển đã cắt: cảnh báo 'Không chắc chắn' khi dưới ngưỡng. Ảnh đường phố: lọc bỏ các ứng viên nền giả (đèn xe, biển hiệu) dưới ngưỡng." aria-label="Giải thích ngưỡng tin cậy">?</button>
+              <input type="range" id="optThreshold" min="0.20" max="0.95" step="0.05" value="0.60" />
+              <output id="optThresholdVal" class="mono">60%</output>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Cột phải: Kết quả trực quan -->
+        <div class="results-col">
+          <!-- Skeleton khi đang suy luận -->
+          <div class="panel skeleton-card hidden" id="loadingCard" aria-live="polite">
+            <div class="sk-line sk-w40"></div>
+            <div class="sk-line sk-lg sk-w75"></div>
+            <div class="sk-bar"></div>
+            <div class="sk-grid">
+              <div class="sk-box"></div>
+              <div class="sk-box"></div>
+              <div class="sk-box"></div>
+              <div class="sk-box"></div>
+              <div class="sk-box"></div>
+            </div>
+          </div>
+
+          <!-- Trạng thái lỗi gọn -->
+          <div class="alert-error hidden" id="errorBanner" role="alert"></div>
+
+          <!-- Khối kết quả A: Chế độ Biển đã cắt (`full_image`) -->
+          <div id="resultContainer" class="result-stack hidden">
+            <div class="panel result-hero" id="resultHero">
+              <div class="hero-top">
+                <div class="badges-row">
+                  <span class="group-badge" id="resGroupBadge"></span>
+                  <span class="code-badge mono" id="resClassId"></span>
+                  <span class="gt-badge hidden" id="resGtBadge"></span>
+                </div>
+                <span class="model-tag mono" id="resModelTag"></span>
+              </div>
+
+              <h1 class="result-title" id="resLabelName">—</h1>
+
+              <div class="uncertain-banner hidden" id="resUncertainBanner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <span id="resUncertainText">Không chắc chắn</span>
+              </div>
+
+              <div class="kpi-row">
+                <div class="kpi-item kpi-primary">
+                  <span class="kpi-label kpi-label-help">
+                    <span>Độ tin cậy</span>
+                    <button type="button" class="help-dot" data-help-tab="metrics" data-tip="Xác suất cao nhất trong 52 lớp: tính bằng hàm Softmax (M2/M3) hoặc Platt Scaling predict_proba (M1). Bấm để xem công thức." aria-label="Cách tính độ tin cậy">?</button>
+                  </span>
+                  <strong class="kpi-val mono" id="resConfVal">—</strong>
+                </div>
+                <div class="kpi-item">
+                  <span class="kpi-label">Tiền xử lý</span>
+                  <strong class="kpi-val mono" id="resPreMs">—</strong>
+                </div>
+                <div class="kpi-item">
+                  <span class="kpi-label">Phân loại</span>
+                  <strong class="kpi-val mono" id="resClfMs">—</strong>
+                </div>
+                <div class="kpi-item">
+                  <span class="kpi-label kpi-label-help">
+                    <span>Tổng / FPS</span>
+                    <button type="button" class="help-dot" data-help-tab="metrics" data-tip="1 giây = 1.000 ms. FPS = 1000 / tổng ms (số ảnh xử lý được mỗi giây trên CPU)." aria-label="Giải thích ms và FPS">?</button>
+                  </span>
+                  <strong class="kpi-val mono" id="resTotalMs">—</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="split-2">
+              <div class="panel">
+                <div class="panel-head">
+                  <div class="title-with-help">
+                    <h3>Top-3 dự đoán</h3>
+                    <button type="button" class="help-dot" data-help-tab="metrics" data-tip="3 loại biển báo có xác suất cao nhất trong 52 lớp, giúp kiểm tra khi ảnh mờ hoặc có 2 biển gần giống nhau." aria-label="Giải thích Top-3">?</button>
+                  </div>
+                </div>
+                <div class="topk-list" id="resTopK"></div>
+              </div>
+
+              <div class="panel" id="gradcamCard">
+                <div class="panel-head">
+                  <div class="title-with-help">
+                    <h3>Grad-CAM</h3>
+                    <button type="button" class="help-dot" data-help-tab="glossary" data-tip="Bản đồ nhiệt cho biết vùng nào trên ảnh ảnh hưởng mạnh nhất tới quyết định của CNN: màu Đỏ/Vàng = chú ý mạnh, Xanh đậm = bỏ qua." aria-label="Giải thích Grad-CAM">?</button>
+                  </div>
+                  <span class="mono layer-pill" id="gradcamLayer"></span>
+                </div>
+                <div class="gradcam-pair" id="gradcamPair"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div class="title-with-help">
+                  <h3>Chuỗi tiền xử lý</h3>
+                  <button type="button" class="help-dot" data-help-tab="how" data-tip="Ảnh lần lượt đi qua: Khử nhiễu (Bilateral) -> Tăng tương phản kênh sáng (CLAHE) -> Resize đúng kích thước mô hình -> Chuẩn hóa giá trị pixel." aria-label="Giải thích chuỗi tiền xử lý">?</button>
+                </div>
+                <span class="hint-text">Bấm ảnh để phóng to</span>
+              </div>
+              <div class="steps-grid" id="resSteps"></div>
+            </div>
+          </div>
+
+          <!-- Khối kết quả B: Chế độ Ảnh đường phố (`hsv_contour`) -->
+          <div id="streetResultContainer" class="result-stack hidden">
+            <div class="panel">
+              <div class="panel-head wrap-head">
+                <div class="title-with-help">
+                  <h3>Định vị biển báo đường phố (HSV + Contour)</h3>
+                  <button type="button" class="help-dot" data-help-tab="glossary" data-tip="Tách 3 mặt nạ màu chuẩn QCVN 41 (Đỏ / Xanh lam / Vàng), lọc nhiễu hình thái học, lấy Contour hình học rồi phân loại từng vùng qua CNN/SVM." aria-label="Giải thích bộ định vị HSV">?</button>
+                </div>
+                <div class="inline-actions">
+                  <button type="button" class="btn-outline-sm" id="toggleStreetMaskBtn">Xem mặt nạ HSV</button>
+                  <span class="model-tag mono" id="streetModelTag"></span>
+                </div>
+              </div>
+
+              <div class="kpi-row street-kpis">
+                <div class="kpi-item kpi-primary">
+                  <span class="kpi-label">Biển xác nhận</span>
+                  <strong class="kpi-val mono" id="streetCountVal">—</strong>
+                </div>
+                <div class="kpi-item">
+                  <span class="kpi-label">Ứng viên HSV</span>
+                  <strong class="kpi-val mono" id="streetRawVal">—</strong>
+                </div>
+                <div class="kpi-item">
+                  <span class="kpi-label">Định vị HSV</span>
+                  <strong class="kpi-val mono" id="streetLocMs">—</strong>
+                </div>
+                <div class="kpi-item">
+                  <span class="kpi-label">Tổng / FPS</span>
+                  <strong class="kpi-val mono" id="streetTotalMs">—</strong>
+                </div>
+              </div>
+
+              <div class="street-stage-wrap">
+                <img id="streetResultImg" alt="Ảnh đường phố đã định vị biển báo" class="street-main-img cursor-pointer" />
+                <img id="streetMaskImg" alt="Mặt nạ 3 màu HSV (Đỏ / Xanh / Vàng)" class="street-main-img cursor-pointer hidden" />
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <h3>Danh sách biển báo phát hiện</h3>
+                <span class="hint-text" id="streetDetSummary"></span>
+              </div>
+              <div id="streetDetGrid" class="street-det-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÀN HÌNH 2: SO SÁNH 3 MÔ HÌNH & KẾT QUẢ ĐÁNH GIÁ                     -->
+    <!-- =================================================================== -->
+    <section id="view-compare" class="view" aria-label="So sánh mô hình">
+      <div class="panel">
+        <div class="panel-head wrap-head">
+          <h2>Chạy thử cùng 1 ảnh trên M1 • M2 • M3</h2>
+          <div class="inline-actions">
+            <label class="btn-primary-sm cursor-pointer">
+              <input type="file" id="compareFileInput" accept="image/jpeg,image/png,image/webp,image/bmp" hidden />
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span>Tải ảnh so sánh</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="sample-strip compact-strip" id="compareSampleStrip" aria-label="Chọn ảnh mẫu so sánh"></div>
+
+        <div id="compareLoading" class="compare-grid hidden">
+          <div class="sk-box tall"></div>
+          <div class="sk-box tall"></div>
+          <div class="sk-box tall"></div>
+        </div>
+
+        <div id="compareLiveOut" class="compare-live hidden">
+          <div class="compare-source" id="compareSourceBar"></div>
+          <div class="compare-grid" id="compareCardsGrid"></div>
+        </div>
+      </div>
+
+      <div class="panel reports-panel">
+        <div class="panel-head wrap-head">
+          <div class="title-with-help">
+            <h2>Kết quả đánh giá tập Test (1.258 biển • 478 ảnh đường phố)</h2>
+            <button type="button" class="help-dot" data-help-tab="metrics" data-tip="Xem giải thích Test Acc, Acc 4 nhóm, F1-Macro, IoU, Ablation và Robustness." aria-label="Giải thích các chỉ số đánh giá">?</button>
+          </div>
+          <div class="sub-tabs" id="reportTabs" role="tablist">
+            <button type="button" class="sub-tab active" data-rtab="overview">Tổng hợp</button>
+            <button type="button" class="sub-tab" data-rtab="errors">Ma trận &amp; Lỗi</button>
+            <button type="button" class="sub-tab" data-rtab="robustness">Độ bền vững</button>
+            <button type="button" class="sub-tab" data-rtab="ablation">Ablation</button>
+            <button type="button" class="sub-tab" data-rtab="localizer">Định vị (IoU)</button>
+            <button type="button" class="sub-tab" data-rtab="data">Dữ liệu &amp; Tiền xử lý</button>
+          </div>
+        </div>
+
+        <div id="reportContent" class="report-body"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MÀN HÌNH 3: CAMERA HÀNH TRÌNH GIẢ LẬP (3 NGUỒN THỰC TẾ)             -->
+    <!-- =================================================================== -->
+    <section id="view-camera" class="view" aria-label="Camera giả lập">
+      <div class="camera-topbar panel">
+        <div class="title-with-help">
+          <h2>Camera hành trình giả lập</h2>
+          <button type="button" class="help-dot" data-help-tab="how" data-tip="Chạy cùng một hàm TrafficSignPipeline.process_frame() với HSVContourLocalizer + MobileNetV2 + Temporal Tracking (lọc nhiễu đa khung hình)." aria-label="Cách hoạt động Camera giả lập">?</button>
+        </div>
+
+        <div class="sub-tabs" id="camSourceTabs" role="tablist" aria-label="Chọn nguồn camera">
+          <button type="button" class="sub-tab active" data-csource="sim">
+            <svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2" />
+              <polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none" />
+            </svg>
+            <span>Giả lập đường phố (Test)</span>
+          </button>
+          <button type="button" class="sub-tab" data-csource="video">
+            <svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span>Tải Video (.mp4)</span>
+          </button>
+          <button type="button" class="sub-tab" data-csource="webcam">
+            <svg class="tab-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 10l4.55-2.27A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.89L15 14" />
+              <rect x="3" y="6" width="12" height="12" rx="2" />
+            </svg>
+            <span>Webcam trực tiếp</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="camera-grid">
+        <!-- Cột trái: Khung hình Camera & Điều khiển phát -->
+        <div class="panel cam-stage-panel">
+          <div class="cam-viewport" id="camViewport">
+            <img id="camStageImg" alt="Khung hình camera đang phân tích" class="cam-img hidden" />
+            <div class="cam-empty" id="camEmptyState">
+              <span class="cam-empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M15 10l4.55-2.27A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.89L15 14" />
+                  <rect x="3" y="6" width="12" height="12" rx="2" />
+                </svg>
+              </span>
+              <strong id="camEmptyTitle">Sẵn sàng chạy giả lập trên ảnh đường phố tập Test</strong>
+              <span id="camEmptySub">Bấm Phát để quét lần lượt từng khung hình hành trình</span>
+            </div>
+            <span class="live-badge hidden" id="camLiveBadge">
+              <span class="live-dot"></span>
+              <span id="camLiveBadgeText">LIVE</span>
+            </span>
+          </div>
+
+          <!-- Mặt nạ 3 màu HSV trực tiếp (hiện khi người dùng bật) -->
+          <div class="cam-mask-wrap hidden" id="camMaskWrap">
+            <div class="cam-mask-head">
+              <span>Mặt nạ 3 màu HSV (Đỏ • Xanh lam • Vàng) sau Morphology</span>
+              <span class="hint-text">Bấm để phóng to</span>
+            </div>
+            <img id="camMaskImg" alt="Mặt nạ màu HSV trực tiếp" class="cursor-pointer" />
+          </div>
+
+          <!-- Thanh điều khiển nguồn 1: Giả lập Test -->
+          <div class="cam-controls-bar" id="camBarSim">
+            <div class="cam-btn-group">
+              <button type="button" class="btn-primary-sm" id="camSimPlayBtn">
+                <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+                <span>Phát hành trình</span>
+              </button>
+              <button type="button" class="btn-outline-sm" id="camSimPrevBtn" title="Khung trước">Trước</button>
+              <button type="button" class="btn-outline-sm" id="camSimNextBtn" title="Khung tiếp theo">Tiếp</button>
+            </div>
+            <div class="cam-scrubber">
+              <input type="range" id="camSimSlider" min="0" max="39" value="0" aria-label="Chọn khung hình giả lập" />
+              <span class="mono cam-frame-label" id="camSimLabel">0 / 0</span>
+            </div>
+          </div>
+
+          <!-- Thanh điều khiển nguồn 2: Tải Video .mp4 -->
+          <div class="cam-controls-bar hidden" id="camBarVideo">
+            <div class="cam-btn-group">
+              <label class="btn-outline-sm cursor-pointer">
+                <input type="file" id="camVideoInput" accept="video/mp4,video/webm,video/quicktime,.mp4,.avi,.mov,.mkv,.webm" hidden />
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <span>Chọn Video</span>
+              </label>
+              <button type="button" class="btn-primary-sm" id="camVideoPlayBtn" disabled>Phát phân tích</button>
+              <button type="button" class="btn-outline-sm" id="camVideoStopBtn" disabled>Dừng</button>
+            </div>
+            <span class="mono cam-frame-label" id="camVideoStatusLabel">Chưa chọn tệp video</span>
+          </div>
+
+          <!-- Thanh điều khiển nguồn 3: Webcam trực tiếp -->
+          <div class="cam-controls-bar hidden" id="camBarWebcam">
+            <div class="cam-btn-group">
+              <button type="button" class="btn-primary-sm" id="camLiveStartBtn">Bật Webcam trực tiếp</button>
+              <button type="button" class="btn-outline-sm" id="camLiveStopBtn" disabled>Dừng</button>
+            </div>
+            <span class="mono cam-frame-label" id="camLiveStatusLabel">Đã tắt</span>
+            <video id="camLiveVideo" autoplay playsinline muted hidden></video>
+            <canvas id="camLiveCanvas" hidden></canvas>
+          </div>
+
+          <div class="alert-error hidden" id="camErrorBanner" role="alert"></div>
+        </div>
+
+        <!-- Cột phải: Thông số sống & Nhật ký biển báo phát hiện -->
+        <aside class="cam-side-col">
+          <div class="panel">
+            <div class="cam-kpi-grid">
+              <div class="kpi-item kpi-primary">
+                <span class="kpi-label">Tốc độ</span>
+                <strong class="kpi-val mono" id="camKpiFps">0.0 FPS</strong>
+              </div>
+              <div class="kpi-item">
+                <span class="kpi-label">Xác nhận</span>
+                <strong class="kpi-val mono" id="camKpiDet">0</strong>
+              </div>
+              <div class="kpi-item">
+                <span class="kpi-label">Ứng viên</span>
+                <strong class="kpi-val mono" id="camKpiRaw">0</strong>
+              </div>
+            </div>
+
+            <div class="cam-iou-pill hidden" id="camIouPill">
+              <span>Mean IoU (so với nhãn gốc Test):</span>
+              <strong class="mono" id="camIouVal">—</strong>
+            </div>
+
+            <div class="block">
+              <div class="block-label"><span>Mô hình nhận dạng</span></div>
+              <div class="cam-model-row" id="camModelRow">
+                <button type="button" class="cam-m-btn active" data-cmodel="mobilenetv2">M3 MobileNetV2</button>
+                <button type="button" class="cam-m-btn" data-cmodel="resnet50">M2 ResNet50</button>
+                <button type="button" class="cam-m-btn" data-cmodel="hog_svm">M1 HOG+SVM</button>
+              </div>
+            </div>
+
+            <div class="block controls-box">
+              <div class="slider-row" style="margin-bottom:10px">
+                <label for="camThreshold">Ngưỡng tin cậy</label>
+                <input type="range" id="camThreshold" min="0.50" max="0.95" step="0.05" value="0.80" />
+                <output id="camThresholdVal" class="mono">80%</output>
+              </div>
+
+              <div class="toggles-row" style="margin-bottom:0">
+                <label class="toggle-chip">
+                  <input type="checkbox" id="camOptTracker" checked />
+                  <span class="toggle-track"></span>
+                  <span>Tracking ≥2 khung</span>
+                </label>
+                <button type="button" class="help-dot" data-help-tab="glossary" data-tip="Temporal Tracking theo IoU: biển báo phải xuất hiện ổn định từ 2 khung liên tiếp trở lên mới xác nhận, giúp triệt báo giả nhấp nháy." aria-label="Giải thích Tracking">?</button>
+
+                <label class="toggle-chip">
+                  <input type="checkbox" id="camOptMask" />
+                  <span class="toggle-track"></span>
+                  <span>Mặt nạ HSV</span>
+                </label>
+
+                <label class="toggle-chip" id="camOptGtWrap">
+                  <input type="checkbox" id="camOptGt" checked />
+                  <span class="toggle-track"></span>
+                  <span>Khung GT (IoU)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel cam-log-panel">
+            <div class="panel-head">
+              <h3>Nhật ký biển báo</h3>
+              <button type="button" class="btn-ghost-sm" id="camClearLogBtn">Xóa</button>
+            </div>
+            <div id="camLogList" class="cam-log-list">
+              <div class="cam-log-empty">Chưa có biển báo nào được ghi nhận.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal chụp Webcam (cho View 1) -->
+  <div class="modal-backdrop hidden" id="webcamModal" role="dialog" aria-modal="true" aria-label="Chụp ảnh từ Webcam">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Chụp ảnh từ Webcam</h3>
+        <button type="button" class="icon-btn" id="closeWebcamBtn" aria-label="Đóng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="webcam-stage">
+        <video id="webcamVideo" autoplay playsinline muted></video>
+        <canvas id="webcamCanvas" hidden></canvas>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-ghost-sm" id="cancelWebcamBtn">Hủy</button>
+        <button type="button" class="btn-primary" id="captureWebcamBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="4" fill="currentColor" />
+          </svg>
+          <span>Chụp &amp; Nhận dạng</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Hướng dẫn & Giải thích thuật ngữ (?) -->
+  <div class="modal-backdrop hidden" id="helpModal" role="dialog" aria-modal="true" aria-label="Hướng dẫn và giải thích thuật ngữ">
+    <div class="help-modal-card">
+      <div class="modal-head">
+        <div class="title-with-help">
+          <span class="help-badge-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <line x1="12" y1="17" x2="12.01" y2="17" />
+            </svg>
+          </span>
+          <h3>Hướng dẫn &amp; Giải thích nhanh</h3>
+        </div>
+        <button type="button" class="icon-btn" id="closeHelpBtn" aria-label="Đóng trợ giúp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="help-tabs" role="tablist">
+        <button type="button" class="help-tab active" data-htab="how" role="tab">Cách hoạt động</button>
+        <button type="button" class="help-tab" data-htab="metrics" role="tab">Độ tin cậy &amp; Chỉ số</button>
+        <button type="button" class="help-tab" data-htab="glossary" role="tab">Thuật ngữ &amp; Viết tắt</button>
+      </div>
+
+      <div class="help-body">
+        <!-- Tab 1: Cách hoạt động -->
+        <div class="help-pane active" id="hpane-how">
+          <div class="help-steps">
+            <div class="help-step">
+              <span class="mono step-num">1</span>
+              <div>
+                <strong>Chọn chế độ: Biển đã cắt hoặc Ảnh đường phố</strong>
+                <p><b>Biển đã cắt:</b> dùng cho ảnh cận cảnh 1 biển báo (xem 5 bước tiền xử lý và bản đồ nhiệt Grad-CAM). <b>Ảnh đường phố:</b> tự định vị nhiều biển báo trên ảnh rộng bằng bộ lọc màu <code>HSV + Contour</code> rồi cắt từng vùng đưa vào phân loại.</p>
+              </div>
+            </div>
+            <div class="help-step">
+              <span class="mono step-num">2</span>
+              <div>
+                <strong>Tiền xử lý 4 bước dùng chung</strong>
+                <p>Mỗi vùng biển đều đi qua: Khử nhiễu (<b>Bilateral</b>) → Tăng tương phản vùng tối (<b>CLAHE</b> trên kênh sáng L) → Resize chuẩn (<code>64×64</code> cho M1, <code>224×224</code> cho M2/M3) → Chuẩn hóa pixel.</p>
+              </div>
+            </div>
+            <div class="help-step">
+              <span class="mono step-num">3</span>
+              <div>
+                <strong>Phân loại 52 lớp &amp; Camera hành trình giả lập</strong>
+                <p>Tab <b>Camera giả lập</b> hỗ trợ 3 nguồn: chuỗi ảnh đường phố tập Test (có đối chiếu khung GT &amp; IoU), video hành trình <code>.mp4</code> và Webcam trực tiếp — kết hợp <b>Temporal Tracking</b> chống báo giả nhấp nháy.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Độ tin cậy & Chỉ số -->
+        <div class="help-pane" id="hpane-metrics">
+          <div class="glossary-grid">
+            <div class="g-item g-item-wide">
+              <strong>Độ tin cậy (%) — Tính thế nào?</strong>
+              <p>Với mỗi ảnh, mô hình chấm điểm cho cả <b>52 loại biển</b> rồi quy đổi thành phần trăm sao cho <b>tổng 52 lớp luôn bằng 100%</b>. Loại biển có phần trăm cao nhất được chọn làm kết quả.</p>
+
+              <div class="conf-methods">
+                <div class="conf-method-row">
+                  <span class="conf-tag">M2 &amp; M3 (CNN)</span>
+                  <div>
+                    Dùng hàm <b>Softmax</b> chuyển 52 điểm thô (<var>z</var><sub>1</sub>…<var>z</var><sub>52</sub>) sang xác suất:
+                    <div class="math-box" aria-label="Công thức Softmax">
+                      <span><var>p</var><sub>i</sub> =</span>
+                      <span class="math-frac">
+                        <span class="math-num"><var>e</var><sup><var>z</var><sub>i</sub></sup></span>
+                        <span class="math-den">&Sigma;<sub>j=1..52</sub> <var>e</var><sup><var>z</var><sub>j</sub></sup></span>
+                      </span>
+                      <span class="math-note">× 100%</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="conf-method-row">
+                  <span class="conf-tag">M1 (HOG+SVM)</span>
+                  <div>
+                    Đo khoảng cách từ ảnh tới ranh giới phân loại của SVM (càng xa ranh giới → càng chắc chắn), rồi quy đổi sang % bằng thuật toán <b>Platt Scaling</b>.
+                  </div>
+                </div>
+              </div>
+
+              <div class="example-box">
+                <div class="example-title">Ví dụ minh họa (giả sử chỉ có 3 loại biển):</div>
+                <div class="example-rows">
+                  <div class="ex-row ex-win">
+                    <span><b>Cấm rẽ trái</b> (điểm thô <code>4</code> → <var>e</var><sup>4</sup> ≈ 54,6)</span>
+                    <strong class="mono">93,6% ← Chọn</strong>
+                  </div>
+                  <div class="ex-row">
+                    <span>Cấm rẽ phải (điểm thô <code>1</code> → <var>e</var><sup>1</sup> ≈ 2,7)</span>
+                    <span class="mono">4,7%</span>
+                  </div>
+                  <div class="ex-row">
+                    <span>Cấm đỗ xe (điểm thô <code>0</code> → <var>e</var><sup>0</sup> = 1,0)</span>
+                    <span class="mono">1,7%</span>
+                  </div>
+                </div>
+                <div class="example-foot">Tổng = 93,6% + 4,7% + 1,7% = <b>100%</b> → Hệ thống báo <b>Cấm rẽ trái (93,6%)</b>.</div>
+              </div>
+            </div>
+            <div class="g-item">
+              <strong>Ngưỡng tin cậy (60% / 80%)</strong>
+              <p>Chế độ biển cắt dùng <code>60%</code> để cảnh báo <b>"Không chắc chắn"</b>. Chế độ đường phố &amp; camera dùng <code>80%</code> để lọc bớt ứng viên nền giả (đèn xe, biển hiệu quảng cáo).</p>
+            </div>
+            <div class="g-item">
+              <strong>ms &amp; FPS</strong>
+              <p><code>ms</code> là mili-giây (1 giây = 1.000 ms). <code>FPS = 1000 / tổng ms</code> là số khung hình xử lý được mỗi giây trên CPU.</p>
+            </div>
+            <div class="g-item">
+              <strong>Test Acc &amp; Acc 4 nhóm</strong>
+              <p><b>Test Acc:</b> tỷ lệ đoán đúng 1 trong 52 biển trên 1.258 ảnh kiểm thử. <b>Acc 4 nhóm:</b> tỷ lệ đoán đúng nhóm QCVN 41 (Cấm / Nguy hiểm / Hiệu lệnh / Chỉ dẫn).</p>
+            </div>
+            <div class="g-item">
+              <strong>IoU (Intersection over Union)</strong>
+              <p>Tỷ lệ diện tích phần giao chia phần hợp giữa khung dự đoán và khung chuẩn GT (<code>0 → 1</code>). Quy chuẩn đánh giá định vị coi <code>IoU ≥ 0.50</code> là định vị khớp đúng.</p>
+            </div>
+            <div class="g-item">
+              <strong>F1-Macro &amp; Ablation</strong>
+              <p><b>F1-Macro</b> đánh giá công bằng trên cả các lớp hiếm (3–11 mẫu). <b>Ablation</b> tắt từng thành phần (CLAHE, Augmentation, Fine-tune GĐ2) để đo đóng góp thực tế.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: Thuật ngữ & Viết tắt -->
+        <div class="help-pane" id="hpane-glossary">
+          <div class="glossary-grid">
+            <div class="g-item">
+              <strong>M1 — HOG + SVM</strong>
+              <p>Xử lý ảnh truyền thống: <b>HOG</b> mô tả hình dạng/cạnh thành 1.764 đặc trưng, <b>SVM</b> phân loại. Rất nhẹ (145 FPS trên CPU).</p>
+            </div>
+            <div class="g-item">
+              <strong>M2 — ResNet50 (2GĐ)</strong>
+              <p>Mạng CNN 50 tầng có kết nối tắt (Skip Connection). Rất bền với ảnh mờ/nhỏ nhưng nặng (~202 MB) và chậm hơn M3 trên CPU.</p>
+            </div>
+            <div class="g-item">
+              <strong>M3 — MobileNetV2 (2GĐ)</strong>
+              <p>Mạng CNN nhẹ (~22,6 MB), đạt độ chính xác cao nhất (98,65%) và chạy 65,9 FPS trên CPU — mô hình mặc định cho Camera giả lập.</p>
+            </div>
+            <div class="g-item">
+              <strong>HSVContourLocalizer</strong>
+              <p>Bộ định vị thuần xử lý ảnh (không dùng YOLO): tách 3 mặt nạ màu <b>Đỏ / Xanh lam / Vàng</b> trong hệ màu HSV → Morphology (Opening/Closing) → lọc Contour hình học → nới biên +12% &amp; NMS.</p>
+            </div>
+            <div class="g-item">
+              <strong>Temporal Tracking (≥2 khung)</strong>
+              <p>Theo dõi hộp biển báo qua các khung hình liên tiếp bằng <code>IoU ≥ 0.30</code>: chỉ xác nhận biển xuất hiện ổn định tối thiểu 2 khung, giúp loại bỏ nhiễu nhấp nháy tức thời.</p>
+            </div>
+            <div class="g-item">
+              <strong>Bilateral, CLAHE &amp; Grad-CAM</strong>
+              <p><b>Bilateral:</b> khử nhiễu giữ sắc cạnh. <b>CLAHE:</b> tăng sáng cục bộ kênh <code>L</code> không lệch màu. <b>Grad-CAM:</b> bản đồ nhiệt cho thấy vùng ảnh CNN tập trung nhìn vào.</p>
+            </div>
+            <div class="g-item">
+              <strong>QCVN 41:2019 (P, W, R, I, S)</strong>
+              <p>Quy chuẩn biển báo Việt Nam: <b>P</b> = Cấm (tròn đỏ), <b>W</b> = Nguy hiểm (tam giác vàng), <b>R</b> = Hiệu lệnh (tròn xanh), <b>I / S</b> = Chỉ dẫn &amp; Biển phụ.</p>
+            </div>
+            <div class="g-item">
+              <strong>Fine-tune 2GĐ</strong>
+              <p><b>GĐ 1:</b> đóng băng mạng ImageNet, huấn luyện đầu phân loại 52 lớp. <b>GĐ 2:</b> mở khóa 30–40 tầng cuối với tốc độ học nhỏ để tinh chỉnh sâu.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tooltip nổi gọn khi di chuột vào icon ? nhỏ -->
+  <div class="floating-tip hidden" id="floatingTip" role="tooltip"></div>
+
+  <!-- Lightbox phóng to ảnh / biểu đồ -->
+  <div class="modal-backdrop hidden" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Phóng to hình ảnh">
+    <div class="lightbox-card">
+      <div class="lightbox-head">
+        <span id="lightboxCaption"></span>
+        <button type="button" class="icon-btn" id="closeLightboxBtn" aria-label="Đóng">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <img id="lightboxImg" alt="Ảnh phóng to" />
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

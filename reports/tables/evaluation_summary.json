@@ -1,0 +1,63 @@
+{
+  "best_model": "mobilenetv2",
+  "best_test_accuracy_pct": 98.65,
+  "comparison": [
+    {
+      "model_key": "hog_svm",
+      "display_name": "M1: HOG + SVM",
+      "accuracy_pct": 95.31,
+      "group_accuracy_pct": 99.28,
+      "precision_macro_pct": 92.37,
+      "recall_macro_pct": 89.8,
+      "f1_macro_pct": 90.62,
+      "precision_weighted_pct": 95.34,
+      "recall_weighted_pct": 95.31,
+      "f1_weighted_pct": 95.17,
+      "num_params": 9686124,
+      "weights_size_mb": 42.91,
+      "preprocess_ms": 0.26,
+      "infer_ms": 6.61,
+      "total_ms": 6.87,
+      "fps": 145.47,
+      "device": "Windows CPU (Intel64 Family 6 Model 170 Ste)"
+    },
+    {
+      "model_key": "resnet50",
+      "display_name": "M2: ResNet50",
+      "accuracy_pct": 98.57,
+      "group_accuracy_pct": 99.84,
+      "precision_macro_pct": 96.79,
+      "recall_macro_pct": 96.9,
+      "f1_macro_pct": 96.79,
+      "precision_weighted_pct": 98.55,
+      "recall_weighted_pct": 98.57,
+      "f1_weighted_pct": 98.53,
+      "num_params": 23694260,
+      "weights_size_mb": 201.92,
+      "preprocess_ms": 1.44,
+      "infer_ms": 51.1,
+      "total_ms": 52.54,
+      "fps": 19.03,
+      "device": "Windows CPU (Intel64 Family 6 Model 170 Ste)"
+    },
+    {
+      "model_key": "mobilenetv2",
+      "display_name": "M3: MobileNetV2",
+      "accuracy_pct": 98.65,
+      "group_accuracy_pct": 99.84,
+      "precision_macro_pct": 96.8,
+      "recall_macro_pct": 96.54,
+      "f1_macro_pct": 96.54,
+      "precision_weighted_pct": 98.65,
+      "recall_weighted_pct": 98.65,
+      "f1_weighted_pct": 98.61,
+      "num_params": 2324596,
+      "weights_size_mb": 22.63,
+      "preprocess_ms": 0.98,
+      "infer_ms": 14.19,
+      "total_ms": 15.17,
+      "fps": 65.93,
+      "device": "Windows CPU (Intel64 Family 6 Model 170 Ste)"
+    }
+  ]
+}

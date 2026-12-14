@@ -1,0 +1,16 @@
+﻿true_id,true_name,true_group,pred_id,pred_name,pred_group,error_count
+5,Giao nhau với đường không ưu tiên,Biển báo nguy hiểm,0,Đường người đi bộ cắt ngang,Biển báo nguy hiểm,3
+0,Đường người đi bộ cắt ngang,Biển báo nguy hiểm,5,Giao nhau với đường không ưu tiên,Biển báo nguy hiểm,3
+13,Đi chậm,Biển báo nguy hiểm,0,Đường người đi bộ cắt ngang,Biển báo nguy hiểm,3
+24,Kiểm tra,Biển báo cấm,2,Cấm đi ngược chiều,Biển báo cấm,3
+10,Cấm dừng và đỗ xe,Biển báo cấm,46,Cấm đỗ xe,Biển báo cấm,3
+40,Giới hạn tốc độ (80km/h),Biển báo cấm,39,Giới hạn tốc độ (60km/h),Biển báo cấm,3
+9,Nơi giao nhau chạy theo vòng xuyến,Biển hiệu lệnh,10,Cấm dừng và đỗ xe,Biển báo cấm,2
+18,Cấm ô tô khách và ô tô tải,Biển báo cấm,10,Cấm dừng và đỗ xe,Biển báo cấm,2
+46,Cấm đỗ xe,Biển báo cấm,10,Cấm dừng và đỗ xe,Biển báo cấm,2
+10,Cấm dừng và đỗ xe,Biển báo cấm,39,Giới hạn tốc độ (60km/h),Biển báo cấm,2
+31,Đường có camera giám sát,Biển chỉ dẫn,12,Biển gộp làn đường theo phương tiện,Biển chỉ dẫn,2
+41,Giới hạn tốc độ (40km/h),Biển báo cấm,39,Giới hạn tốc độ (60km/h),Biển báo cấm,2
+39,Giới hạn tốc độ (60km/h),Biển báo cấm,41,Giới hạn tốc độ (40km/h),Biển báo cấm,2
+38,Giới hạn tốc độ (50km/h),Biển báo cấm,41,Giới hạn tốc độ (40km/h),Biển báo cấm,2
+4,Giao nhau với đường đồng cấp,Biển báo nguy hiểm,5,Giao nhau với đường không ưu tiên,Biển báo nguy hiểm,1

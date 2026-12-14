@@ -1,0 +1,111 @@
+{
+  "seed": 42,
+  "bbox_padding_ratio": 0.12,
+  "min_bbox_size_px": 8.0,
+  "num_classes": 52,
+  "total_raw_images_scanned": 3216,
+  "skipped_empty_or_unlabeled_images": 25,
+  "valid_original_images": 3191,
+  "total_raw_boxes": 8334,
+  "filtered_too_small_boxes": 41,
+  "filtered_dropped_class_boxes": 0,
+  "total_cropped_images": 8293,
+  "original_images_per_split": {
+    "train": 2219,
+    "val": 494,
+    "test": 478
+  },
+  "cropped_instances_per_split": {
+    "train": 5780,
+    "val": 1255,
+    "test": 1258,
+    "train_pct": 69.7,
+    "val_pct": 15.13,
+    "test_pct": 15.17
+  },
+  "zero_image_leakage_verified": true,
+  "classes_in_train": 52,
+  "classes_in_val": 52,
+  "classes_in_test": 52,
+  "missing_in_any_split": [],
+  "rare_classes_split_check": [
+    {
+      "class_id": 21,
+      "class_name": "Đường bị thu hẹp về phía trái",
+      "group_name": "Biển báo nguy hiểm",
+      "qcvn_code": "W.203b",
+      "train_count": 7,
+      "val_count": 2,
+      "test_count": 2,
+      "total_count": 11,
+      "train_pct": 63.6,
+      "val_pct": 18.2,
+      "test_pct": 18.2
+    },
+    {
+      "class_id": 44,
+      "class_name": "Nguy hiểm khác",
+      "group_name": "Biển báo nguy hiểm",
+      "qcvn_code": "W.247",
+      "train_count": 1,
+      "val_count": 1,
+      "test_count": 1,
+      "total_count": 3,
+      "train_pct": 33.3,
+      "val_pct": 33.3,
+      "test_pct": 33.3
+    },
+    {
+      "class_id": 51,
+      "class_name": "Chú ý chướng ngại vật – vòng tránh sang bên phải",
+      "group_name": "Biển báo nguy hiểm",
+      "qcvn_code": "W.246b",
+      "train_count": 3,
+      "val_count": 1,
+      "test_count": 1,
+      "total_count": 5,
+      "train_pct": 60.0,
+      "val_pct": 20.0,
+      "test_pct": 20.0
+    }
+  ],
+  "group_distribution": [
+    {
+      "group_name": "Biển báo cấm",
+      "num_classes": 23,
+      "train_count": 3570,
+      "val_count": 775,
+      "test_count": 775,
+      "total_count": 5120,
+      "ratio_pct": 61.74
+    },
+    {
+      "group_name": "Biển báo nguy hiểm",
+      "num_classes": 18,
+      "train_count": 1201,
+      "val_count": 262,
+      "test_count": 264,
+      "total_count": 1727,
+      "ratio_pct": 20.82
+    },
+    {
+      "group_name": "Biển hiệu lệnh",
+      "num_classes": 4,
+      "train_count": 488,
+      "val_count": 105,
+      "test_count": 106,
+      "total_count": 699,
+      "ratio_pct": 8.43
+    },
+    {
+      "group_name": "Biển chỉ dẫn",
+      "num_classes": 7,
+      "train_count": 521,
+      "val_count": 113,
+      "test_count": 113,
+      "total_count": 747,
+      "ratio_pct": 9.01
+    }
+  ],
+  "demo_samples_exported": 16
+}

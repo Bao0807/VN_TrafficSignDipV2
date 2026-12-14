@@ -1,0 +1,5 @@
+﻿group_name,num_classes,train_count,val_count,test_count,total_count,ratio_pct
+Biển báo cấm,23,3570,775,775,5120,61.74
+Biển báo nguy hiểm,18,1201,262,264,1727,20.82
+Biển hiệu lệnh,4,488,105,106,699,8.43
+Biển chỉ dẫn,7,521,113,113,747,9.01

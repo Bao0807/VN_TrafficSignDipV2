@@ -1,0 +1,4 @@
+﻿model_key,display_name,accuracy_pct,group_accuracy_pct,precision_macro_pct,recall_macro_pct,f1_macro_pct,precision_weighted_pct,recall_weighted_pct,f1_weighted_pct,num_params,weights_size_mb,preprocess_ms,infer_ms,total_ms,fps,device
+hog_svm,M1: HOG + SVM,95.31,99.28,92.37,89.8,90.62,95.34,95.31,95.17,9686124,42.91,0.26,6.61,6.87,145.47,Windows CPU (Intel64 Family 6 Model 170 Ste)
+resnet50,M2: ResNet50,98.57,99.84,96.79,96.9,96.79,98.55,98.57,98.53,23694260,201.92,1.44,51.1,52.54,19.03,Windows CPU (Intel64 Family 6 Model 170 Ste)
+mobilenetv2,M3: MobileNetV2,98.65,99.84,96.8,96.54,96.54,98.65,98.65,98.61,2324596,22.63,0.98,14.19,15.17,65.93,Windows CPU (Intel64 Family 6 Model 170 Ste)

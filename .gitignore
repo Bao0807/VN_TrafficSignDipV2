@@ -1,0 +1,82 @@
+# =============================================================================
+# .gitignore — VN-Sign AI (Vietnamese Traffic Sign Recognition)
+# Chặn: môi trường ảo, dữ liệu/trọng số lớn (>100 MB), tệp bí mật bảo mật,
+# và tài liệu ôn vấn đáp / biểu điểm nội bộ.
+# =============================================================================
+
+# --- 1. Môi trường ảo & cache Python / pytest / Jupyter ---
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+dist/
+build/
+
+# --- 2. Dữ liệu lớn, trọng số mô hình & video nặng (tránh vượt giới hạn 100 MB GitHub) ---
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/raw_archive/
+weights/*.keras
+weights/*.h5
+weights/*.joblib
+weights/*.pkl
+weights/*.pt
+weights/*.onnx
+!weights/.gitkeep
+*.zip
+*.tar.gz
+*.7z
+*.rar
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+.tmp_videos/
+
+# --- 3. Tài liệu ôn vấn đáp, biểu điểm & ghi chú báo cáo nội bộ (tuyệt đối KHÔNG push) ---
+reports/van_dap.md
+reports/report_notes.md
+reports/rubric_checklist_va_tra_loi.md
+reports/*van_dap*.md
+reports/*rubric*.md
+reports/*notes*.md
+
+# --- 4. Bảo mật: API keys, biến môi trường, chứng chỉ, thông tin đăng nhập ---
+kaggle.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.secret
+secrets.*
+*credentials*
+*secret_key*
+
+# --- 5. Công cụ IDE, trợ lý AI, nháp thiết kế & file tạm hệ điều hành ---
+.agent/
+.gemini/
+.vscode/
+.idea/
+design-system/
+api/
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

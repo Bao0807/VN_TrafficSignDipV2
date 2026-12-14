@@ -1,0 +1,328 @@
+{
+  "_meta": {
+    "status": "verified_after_eda",
+    "standard": "QCVN 41:2019/BGTVT",
+    "num_classes": 52,
+    "groups": [
+      "Biển báo cấm",
+      "Biển báo nguy hiểm",
+      "Biển hiệu lệnh",
+      "Biển chỉ dẫn"
+    ],
+    "notes": "Ánh xạ đầy đủ 52 lớp từ archive/classes_vie.txt của bộ dữ liệu Vietnamese Traffic Signs. Ba biển phụ có dấu * (ID 25, 28, 30 - nhóm S.505 trong QCVN 41:2019) được gộp vào nhóm 'Biển chỉ dẫn' kèm cờ is_auxiliary=true để thống nhất 4 nhóm biển chuẩn."
+  },
+  "classes": {
+    "0": {
+      "name": "Đường người đi bộ cắt ngang",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.224",
+      "is_auxiliary": false
+    },
+    "1": {
+      "name": "Đường giao nhau (ngã ba bên phải)",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.207b",
+      "is_auxiliary": false
+    },
+    "2": {
+      "name": "Cấm đi ngược chiều",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.102",
+      "is_auxiliary": false
+    },
+    "3": {
+      "name": "Phải đi vòng sang bên phải",
+      "group": "Biển hiệu lệnh",
+      "qcvn_code": "R.302a",
+      "is_auxiliary": false
+    },
+    "4": {
+      "name": "Giao nhau với đường đồng cấp",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.205a",
+      "is_auxiliary": false
+    },
+    "5": {
+      "name": "Giao nhau với đường không ưu tiên",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.207a",
+      "is_auxiliary": false
+    },
+    "6": {
+      "name": "Chỗ ngoặt nguy hiểm vòng bên trái",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.201a",
+      "is_auxiliary": false
+    },
+    "7": {
+      "name": "Cấm rẽ trái",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.123a",
+      "is_auxiliary": false
+    },
+    "8": {
+      "name": "Bến xe buýt",
+      "group": "Biển chỉ dẫn",
+      "qcvn_code": "I.434a",
+      "is_auxiliary": false
+    },
+    "9": {
+      "name": "Nơi giao nhau chạy theo vòng xuyến",
+      "group": "Biển hiệu lệnh",
+      "qcvn_code": "R.303",
+      "is_auxiliary": false
+    },
+    "10": {
+      "name": "Cấm dừng và đỗ xe",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.130",
+      "is_auxiliary": false
+    },
+    "11": {
+      "name": "Chỗ quay xe",
+      "group": "Biển chỉ dẫn",
+      "qcvn_code": "I.409",
+      "is_auxiliary": false
+    },
+    "12": {
+      "name": "Biển gộp làn đường theo phương tiện",
+      "group": "Biển chỉ dẫn",
+      "qcvn_code": "R.415",
+      "is_auxiliary": false
+    },
+    "13": {
+      "name": "Đi chậm",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.245a",
+      "is_auxiliary": false
+    },
+    "14": {
+      "name": "Cấm xe tải",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.106a",
+      "is_auxiliary": false
+    },
+    "15": {
+      "name": "Đường bị thu hẹp về phía phải",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.203c",
+      "is_auxiliary": false
+    },
+    "16": {
+      "name": "Giới hạn chiều cao",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.117",
+      "is_auxiliary": false
+    },
+    "17": {
+      "name": "Cấm quay đầu",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.124a",
+      "is_auxiliary": false
+    },
+    "18": {
+      "name": "Cấm ô tô khách và ô tô tải",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.107",
+      "is_auxiliary": false
+    },
+    "19": {
+      "name": "Cấm rẽ phải và quay đầu",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.124f",
+      "is_auxiliary": false
+    },
+    "20": {
+      "name": "Cấm ô tô",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.103a",
+      "is_auxiliary": false
+    },
+    "21": {
+      "name": "Đường bị thu hẹp về phía trái",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.203b",
+      "is_auxiliary": false
+    },
+    "22": {
+      "name": "Gồ giảm tốc phía trước",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.221b",
+      "is_auxiliary": false
+    },
+    "23": {
+      "name": "Cấm xe hai và ba bánh",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.104",
+      "is_auxiliary": false
+    },
+    "24": {
+      "name": "Kiểm tra",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.129",
+      "is_auxiliary": false
+    },
+    "25": {
+      "name": "Chỉ dành cho xe máy*",
+      "group": "Biển chỉ dẫn",
+      "qcvn_code": "S.505a",
+      "is_auxiliary": true
+    },
+    "26": {
+      "name": "Chướng ngoại vật phía trước",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.246a",
+      "is_auxiliary": false
+    },
+    "27": {
+      "name": "Trẻ em",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.225",
+      "is_auxiliary": false
+    },
+    "28": {
+      "name": "Xe tải và xe công*",
+      "group": "Biển chỉ dẫn",
+      "qcvn_code": "S.505a",
+      "is_auxiliary": true
+    },
+    "29": {
+      "name": "Cấm mô tô và xe máy",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.104",
+      "is_auxiliary": false
+    },
+    "30": {
+      "name": "Chỉ dành cho xe tải*",
+      "group": "Biển chỉ dẫn",
+      "qcvn_code": "S.505a",
+      "is_auxiliary": true
+    },
+    "31": {
+      "name": "Đường có camera giám sát",
+      "group": "Biển chỉ dẫn",
+      "qcvn_code": "I.449",
+      "is_auxiliary": false
+    },
+    "32": {
+      "name": "Cấm rẽ phải",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.123b",
+      "is_auxiliary": false
+    },
+    "33": {
+      "name": "Nhiều chỗ ngoặt nguy hiểm liên tiếp, chỗ đầu tiên sang phải",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.202b",
+      "is_auxiliary": false
+    },
+    "34": {
+      "name": "Cấm xe sơ-mi rơ-moóc",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.108a",
+      "is_auxiliary": false
+    },
+    "35": {
+      "name": "Cấm rẽ trái và phải",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.137",
+      "is_auxiliary": false
+    },
+    "36": {
+      "name": "Cấm đi thẳng và rẽ phải",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.138",
+      "is_auxiliary": false
+    },
+    "37": {
+      "name": "Đường giao nhau (ngã ba bên trái)",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.207c",
+      "is_auxiliary": false
+    },
+    "38": {
+      "name": "Giới hạn tốc độ (50km/h)",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.127",
+      "is_auxiliary": false
+    },
+    "39": {
+      "name": "Giới hạn tốc độ (60km/h)",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.127",
+      "is_auxiliary": false
+    },
+    "40": {
+      "name": "Giới hạn tốc độ (80km/h)",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.127",
+      "is_auxiliary": false
+    },
+    "41": {
+      "name": "Giới hạn tốc độ (40km/h)",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.127",
+      "is_auxiliary": false
+    },
+    "42": {
+      "name": "Các xe chỉ được rẽ trái",
+      "group": "Biển hiệu lệnh",
+      "qcvn_code": "R.301c",
+      "is_auxiliary": false
+    },
+    "43": {
+      "name": "Chiều cao tĩnh không thực tế",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.239b",
+      "is_auxiliary": false
+    },
+    "44": {
+      "name": "Nguy hiểm khác",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.247",
+      "is_auxiliary": false
+    },
+    "45": {
+      "name": "Đường một chiều",
+      "group": "Biển hiệu lệnh",
+      "qcvn_code": "R.301a",
+      "is_auxiliary": false
+    },
+    "46": {
+      "name": "Cấm đỗ xe",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.131a",
+      "is_auxiliary": false
+    },
+    "47": {
+      "name": "Cấm ô tô quay đầu xe (được rẽ trái)",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.124b",
+      "is_auxiliary": false
+    },
+    "48": {
+      "name": "Giao nhau với đường sắt có rào chắn",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.210",
+      "is_auxiliary": false
+    },
+    "49": {
+      "name": "Cấm rẽ trái và quay đầu xe",
+      "group": "Biển báo cấm",
+      "qcvn_code": "P.124e",
+      "is_auxiliary": false
+    },
+    "50": {
+      "name": "Chỗ ngoặt nguy hiểm vòng bên phải",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.201b",
+      "is_auxiliary": false
+    },
+    "51": {
+      "name": "Chú ý chướng ngại vật – vòng tránh sang bên phải",
+      "group": "Biển báo nguy hiểm",
+      "qcvn_code": "W.246b",
+      "is_auxiliary": false
+    }
+  }
+}

@@ -1,0 +1,53 @@
+﻿class_id,class_name,group_name,qcvn_code,train_count,val_count,test_count,total_count,train_pct,val_pct,test_pct
+0,Đường người đi bộ cắt ngang,Biển báo nguy hiểm,W.224,218,47,47,312,69.9,15.1,15.1
+1,Đường giao nhau (ngã ba bên phải),Biển báo nguy hiểm,W.207b,15,3,4,22,68.2,13.6,18.2
+2,Cấm đi ngược chiều,Biển báo cấm,P.102,318,69,70,457,69.6,15.1,15.3
+3,Phải đi vòng sang bên phải,Biển hiệu lệnh,R.302a,308,66,66,440,70.0,15.0,15.0
+4,Giao nhau với đường đồng cấp,Biển báo nguy hiểm,W.205a,23,5,5,33,69.7,15.2,15.2
+5,Giao nhau với đường không ưu tiên,Biển báo nguy hiểm,W.207a,178,39,39,256,69.5,15.2,15.2
+6,Chỗ ngoặt nguy hiểm vòng bên trái,Biển báo nguy hiểm,W.201a,127,27,28,182,69.8,14.8,15.4
+7,Cấm rẽ trái,Biển báo cấm,P.123a,173,37,37,247,70.0,15.0,15.0
+8,Bến xe buýt,Biển chỉ dẫn,I.434a,149,32,32,213,70.0,15.0,15.0
+9,Nơi giao nhau chạy theo vòng xuyến,Biển hiệu lệnh,R.303,29,7,7,43,67.4,16.3,16.3
+10,Cấm dừng và đỗ xe,Biển báo cấm,P.130,740,159,159,1058,69.9,15.0,15.0
+11,Chỗ quay xe,Biển chỉ dẫn,I.409,18,4,4,26,69.2,15.4,15.4
+12,Biển gộp làn đường theo phương tiện,Biển chỉ dẫn,R.415,196,42,42,280,70.0,15.0,15.0
+13,Đi chậm,Biển báo nguy hiểm,W.245a,260,56,56,372,69.9,15.1,15.1
+14,Cấm xe tải,Biển báo cấm,P.106a,58,14,13,85,68.2,16.5,15.3
+15,Đường bị thu hẹp về phía phải,Biển báo nguy hiểm,W.203c,19,5,5,29,65.5,17.2,17.2
+16,Giới hạn chiều cao,Biển báo cấm,P.117,51,11,11,73,69.9,15.1,15.1
+17,Cấm quay đầu,Biển báo cấm,P.124a,73,16,16,105,69.5,15.2,15.2
+18,Cấm ô tô khách và ô tô tải,Biển báo cấm,P.107,150,32,32,214,70.1,15.0,15.0
+19,Cấm rẽ phải và quay đầu,Biển báo cấm,P.124f,19,5,5,29,65.5,17.2,17.2
+20,Cấm ô tô,Biển báo cấm,P.103a,36,8,8,52,69.2,15.4,15.4
+21,Đường bị thu hẹp về phía trái,Biển báo nguy hiểm,W.203b,7,2,2,11,63.6,18.2,18.2
+22,Gồ giảm tốc phía trước,Biển báo nguy hiểm,W.221b,91,20,20,131,69.5,15.3,15.3
+23,Cấm xe hai và ba bánh,Biển báo cấm,P.104,325,70,70,465,69.9,15.1,15.1
+24,Kiểm tra,Biển báo cấm,P.129,38,9,9,56,67.9,16.1,16.1
+25,Chỉ dành cho xe máy*,Biển chỉ dẫn,S.505a,17,4,4,25,68.0,16.0,16.0
+26,Chướng ngoại vật phía trước,Biển báo nguy hiểm,W.246a,56,12,12,80,70.0,15.0,15.0
+27,Trẻ em,Biển báo nguy hiểm,W.225,24,6,6,36,66.7,16.7,16.7
+28,Xe tải và xe công*,Biển chỉ dẫn,S.505a,19,4,4,27,70.4,14.8,14.8
+29,Cấm mô tô và xe máy,Biển báo cấm,P.104,31,7,7,45,68.9,15.6,15.6
+30,Chỉ dành cho xe tải*,Biển chỉ dẫn,S.505a,96,21,21,138,69.6,15.2,15.2
+31,Đường có camera giám sát,Biển chỉ dẫn,I.449,26,6,6,38,68.4,15.8,15.8
+32,Cấm rẽ phải,Biển báo cấm,P.123b,130,28,28,186,69.9,15.1,15.1
+33,"Nhiều chỗ ngoặt nguy hiểm liên tiếp, chỗ đầu tiên sang phải",Biển báo nguy hiểm,W.202b,13,3,3,19,68.4,15.8,15.8
+34,Cấm xe sơ-mi rơ-moóc,Biển báo cấm,P.108a,57,12,12,81,70.4,14.8,14.8
+35,Cấm rẽ trái và phải,Biển báo cấm,P.137,61,13,13,87,70.1,14.9,14.9
+36,Cấm đi thẳng và rẽ phải,Biển báo cấm,P.138,52,12,11,75,69.3,16.0,14.7
+37,Đường giao nhau (ngã ba bên trái),Biển báo nguy hiểm,W.207c,33,7,7,47,70.2,14.9,14.9
+38,Giới hạn tốc độ (50km/h),Biển báo cấm,P.127,131,30,28,189,69.3,15.9,14.8
+39,Giới hạn tốc độ (60km/h),Biển báo cấm,P.127,320,68,71,459,69.7,14.8,15.5
+40,Giới hạn tốc độ (80km/h),Biển báo cấm,P.127,146,32,32,210,69.5,15.2,15.2
+41,Giới hạn tốc độ (40km/h),Biển báo cấm,P.127,192,41,42,275,69.8,14.9,15.3
+42,Các xe chỉ được rẽ trái,Biển hiệu lệnh,R.301c,15,3,3,21,71.4,14.3,14.3
+43,Chiều cao tĩnh không thực tế,Biển báo nguy hiểm,W.239b,19,4,4,27,70.4,14.8,14.8
+44,Nguy hiểm khác,Biển báo nguy hiểm,W.247,1,1,1,3,33.3,33.3,33.3
+45,Đường một chiều,Biển hiệu lệnh,R.301a,136,29,30,195,69.7,14.9,15.4
+46,Cấm đỗ xe,Biển báo cấm,P.131a,304,66,65,435,69.9,15.2,14.9
+47,Cấm ô tô quay đầu xe (được rẽ trái),Biển báo cấm,P.124b,10,3,3,16,62.5,18.8,18.8
+48,Giao nhau với đường sắt có rào chắn,Biển báo nguy hiểm,W.210,29,6,6,41,70.7,14.6,14.6
+49,Cấm rẽ trái và quay đầu xe,Biển báo cấm,P.124e,155,33,33,221,70.1,14.9,14.9
+50,Chỗ ngoặt nguy hiểm vòng bên phải,Biển báo nguy hiểm,W.201b,85,18,18,121,70.2,14.9,14.9
+51,Chú ý chướng ngại vật – vòng tránh sang bên phải,Biển báo nguy hiểm,W.246b,3,1,1,5,60.0,20.0,20.0

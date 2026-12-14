@@ -1,0 +1,91 @@
+﻿perturbation,level,model_key,display_name,accuracy_pct
+brightness,0.4,hog_svm,M1: HOG + SVM,92.69
+brightness,0.6,hog_svm,M1: HOG + SVM,94.28
+brightness,0.8,hog_svm,M1: HOG + SVM,94.52
+brightness,1.0,hog_svm,M1: HOG + SVM,94.28
+brightness,1.2,hog_svm,M1: HOG + SVM,94.44
+brightness,1.5,hog_svm,M1: HOG + SVM,93.8
+brightness,1.8,hog_svm,M1: HOG + SVM,91.26
+gaussian_noise,0.0,hog_svm,M1: HOG + SVM,94.28
+gaussian_noise,5.0,hog_svm,M1: HOG + SVM,94.44
+gaussian_noise,10.0,hog_svm,M1: HOG + SVM,89.9
+gaussian_noise,20.0,hog_svm,M1: HOG + SVM,63.2
+gaussian_noise,35.0,hog_svm,M1: HOG + SVM,35.77
+gaussian_noise,50.0,hog_svm,M1: HOG + SVM,24.8
+blur,1.0,hog_svm,M1: HOG + SVM,94.28
+blur,3.0,hog_svm,M1: HOG + SVM,92.29
+blur,5.0,hog_svm,M1: HOG + SVM,89.43
+blur,7.0,hog_svm,M1: HOG + SVM,81.24
+blur,9.0,hog_svm,M1: HOG + SVM,76.39
+rotation,-25.0,hog_svm,M1: HOG + SVM,28.06
+rotation,-15.0,hog_svm,M1: HOG + SVM,64.86
+rotation,-10.0,hog_svm,M1: HOG + SVM,84.1
+rotation,0.0,hog_svm,M1: HOG + SVM,94.28
+rotation,10.0,hog_svm,M1: HOG + SVM,85.93
+rotation,15.0,hog_svm,M1: HOG + SVM,66.85
+rotation,25.0,hog_svm,M1: HOG + SVM,27.58
+downscale,1.0,hog_svm,M1: HOG + SVM,94.28
+downscale,0.75,hog_svm,M1: HOG + SVM,93.88
+downscale,0.5,hog_svm,M1: HOG + SVM,89.35
+downscale,0.35,hog_svm,M1: HOG + SVM,78.14
+downscale,0.25,hog_svm,M1: HOG + SVM,63.91
+brightness,0.4,resnet50,M2: ResNet50,96.58
+brightness,0.4,mobilenetv2,M3: MobileNetV2,97.22
+brightness,0.6,resnet50,M2: ResNet50,98.09
+brightness,0.6,mobilenetv2,M3: MobileNetV2,98.25
+brightness,0.8,resnet50,M2: ResNet50,98.81
+brightness,0.8,mobilenetv2,M3: MobileNetV2,98.65
+brightness,1.0,resnet50,M2: ResNet50,98.57
+brightness,1.0,mobilenetv2,M3: MobileNetV2,98.65
+brightness,1.2,resnet50,M2: ResNet50,98.89
+brightness,1.2,mobilenetv2,M3: MobileNetV2,98.01
+brightness,1.5,resnet50,M2: ResNet50,97.77
+brightness,1.5,mobilenetv2,M3: MobileNetV2,97.54
+brightness,1.8,resnet50,M2: ResNet50,95.23
+brightness,1.8,mobilenetv2,M3: MobileNetV2,95.47
+gaussian_noise,0.0,resnet50,M2: ResNet50,98.57
+gaussian_noise,0.0,mobilenetv2,M3: MobileNetV2,98.65
+gaussian_noise,5.0,resnet50,M2: ResNet50,98.17
+gaussian_noise,5.0,mobilenetv2,M3: MobileNetV2,98.89
+gaussian_noise,10.0,resnet50,M2: ResNet50,97.38
+gaussian_noise,10.0,mobilenetv2,M3: MobileNetV2,96.74
+gaussian_noise,20.0,resnet50,M2: ResNet50,70.51
+gaussian_noise,20.0,mobilenetv2,M3: MobileNetV2,70.11
+gaussian_noise,35.0,resnet50,M2: ResNet50,36.17
+gaussian_noise,35.0,mobilenetv2,M3: MobileNetV2,28.22
+gaussian_noise,50.0,resnet50,M2: ResNet50,22.97
+gaussian_noise,50.0,mobilenetv2,M3: MobileNetV2,16.06
+blur,1.0,resnet50,M2: ResNet50,98.57
+blur,1.0,mobilenetv2,M3: MobileNetV2,98.65
+blur,3.0,resnet50,M2: ResNet50,99.13
+blur,3.0,mobilenetv2,M3: MobileNetV2,98.33
+blur,5.0,resnet50,M2: ResNet50,98.57
+blur,5.0,mobilenetv2,M3: MobileNetV2,97.54
+blur,7.0,resnet50,M2: ResNet50,97.38
+blur,7.0,mobilenetv2,M3: MobileNetV2,93.88
+blur,9.0,resnet50,M2: ResNet50,93.64
+blur,9.0,mobilenetv2,M3: MobileNetV2,88.95
+rotation,-25.0,resnet50,M2: ResNet50,96.66
+rotation,-25.0,mobilenetv2,M3: MobileNetV2,96.82
+rotation,-15.0,resnet50,M2: ResNet50,98.25
+rotation,-15.0,mobilenetv2,M3: MobileNetV2,97.77
+rotation,-10.0,resnet50,M2: ResNet50,98.33
+rotation,-10.0,mobilenetv2,M3: MobileNetV2,98.65
+rotation,0.0,resnet50,M2: ResNet50,98.57
+rotation,0.0,mobilenetv2,M3: MobileNetV2,98.65
+rotation,10.0,resnet50,M2: ResNet50,98.89
+rotation,10.0,mobilenetv2,M3: MobileNetV2,98.57
+rotation,15.0,resnet50,M2: ResNet50,98.17
+rotation,15.0,mobilenetv2,M3: MobileNetV2,98.73
+rotation,25.0,resnet50,M2: ResNet50,96.03
+rotation,25.0,mobilenetv2,M3: MobileNetV2,96.03
+downscale,1.0,resnet50,M2: ResNet50,98.57
+downscale,1.0,mobilenetv2,M3: MobileNetV2,98.65
+downscale,0.75,resnet50,M2: ResNet50,98.57
+downscale,0.75,mobilenetv2,M3: MobileNetV2,98.41
+downscale,0.5,resnet50,M2: ResNet50,98.17
+downscale,0.5,mobilenetv2,M3: MobileNetV2,96.9
+downscale,0.35,resnet50,M2: ResNet50,93.4
+downscale,0.35,mobilenetv2,M3: MobileNetV2,90.22
+downscale,0.25,resnet50,M2: ResNet50,81.16
+downscale,0.25,mobilenetv2,M3: MobileNetV2,75.76

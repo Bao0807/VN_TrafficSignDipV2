@@ -1,0 +1,6 @@
+﻿stage,num_images,total_gt,total_predicted_boxes,matched_tp,recall_pct,precision_pct,mean_iou,cls_acc_on_matched_pct,avg_time_ms
+"HSVContourLocalizer thuần (IoU >= 0.50, mọi biển)",478,1263,5092,403,31.91,7.91,0.68,,9.21
+"HSVContourLocalizer thuần (IoU >= 0.50, biển >= 28 px)",478,770,5092,337,43.77,6.62,0.68,,9.21
+"HSVContourLocalizer thuần (IoU >= 0.30, mọi biển)",478,1263,5092,501,39.67,9.84,0.624,,9.21
+"End-to-End HSV + MobileNetV2 (conf >= 80%, IoU >= 0.50)",478,1263,2491,385,30.48,15.46,0.68,96.62,210.77
+"End-to-End HSV + MobileNetV2 (conf >= 80%, IoU >= 0.30)",478,1263,2491,470,37.21,18.87,0.624,94.89,210.77

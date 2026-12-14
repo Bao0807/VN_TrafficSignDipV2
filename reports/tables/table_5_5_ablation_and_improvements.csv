@@ -1,0 +1,9 @@
+﻿model_key,experiment_label,weights_file,denoise_enabled,clahe_enabled,accuracy_pct,delta_vs_full_pct,f1_macro_pct,f1_weighted_pct
+resnet50,M2 ResNet50 — Cải tiến đầy đủ (2GĐ),resnet50_best.keras,True,True,98.57,0.0,96.79,98.53
+resnet50,M2 ResNet50 — Bỏ Fine-tune GĐ2,resnet50_stage1_only.keras,True,True,95.39,-3.18,93.35,95.4
+resnet50,M2 ResNet50 — Mặc định (Baseline),resnet50_baseline.keras,False,False,97.85,-0.72,93.58,97.75
+mobilenetv2,M3 MobileNetV2 — Cải tiến đầy đủ (2GĐ),mobilenetv2_best.keras,True,True,98.65,0.0,96.54,98.61
+mobilenetv2,M3 MobileNetV2 — Bỏ CLAHE,mobilenetv2_no_clahe.keras,True,False,98.97,0.32,99.44,98.96
+mobilenetv2,M3 MobileNetV2 — Bỏ Augmentation,mobilenetv2_no_aug.keras,True,True,97.3,-1.35,92.33,97.19
+mobilenetv2,M3 MobileNetV2 — Bỏ Fine-tune GĐ2,mobilenetv2_stage1_only.keras,True,True,91.97,-6.68,89.92,92.18
+mobilenetv2,M3 MobileNetV2 — Mặc định (Baseline),mobilenetv2_baseline.keras,False,False,94.59,-4.06,91.87,94.43

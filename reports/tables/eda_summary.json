@@ -1,0 +1,511 @@
+{
+  "raw_dir": "/content/data_raw",
+  "directory_tree": [
+    "data_raw/ (1 thư mục, 0 tệp)",
+    "  archive/ (3 thư mục, 3 tệp)",
+    "    - classes.txt",
+    "    - classes_en.txt",
+    "    - classes_vie.txt",
+    "    images/ (0 thư mục, 3216 tệp)",
+    "    labels/ (0 thư mục, 3216 tệp)",
+    "      - 0001.txt",
+    "      - 0002.txt",
+    "      - 0003.txt",
+    "      - 0004.txt",
+    "      - 0005.txt",
+    "      - 0006.txt",
+    "      - 0007.txt",
+    "      - 0008.txt",
+    "      - 0009.txt",
+    "      - 0010.txt",
+    "      - 0011.txt",
+    "      - 0012.txt",
+    "      - 0013.txt",
+    "      - 0014.txt",
+    "      - 0015.txt",
+    "      ... (+3201 tệp khác)",
+    "    split_dataset/ (0 thư mục, 2 tệp)",
+    "      - test_files.txt",
+    "      - train_files.txt"
+  ],
+  "all_file_extensions": {
+    ".txt": 3221,
+    ".jpg": 3216
+  },
+  "class_file": "archive/classes_vie.txt",
+  "class_file_sample_lines": [
+    "Đường người đi bộ cắt ngang",
+    "Đường giao nhau (ngã ba bên phải)",
+    "Cấm đi ngược chiều",
+    "Phải đi vòng sang bên phải",
+    "Giao nhau với đường đồng cấp",
+    "Giao nhau với đường không ưu tiên",
+    "Chỗ ngoặt nguy hiểm vòng bên trái",
+    "Cấm rẽ trái",
+    "Bến xe buýt",
+    "Nơi giao nhau chạy theo vòng xuyến",
+    "Cấm dừng và đỗ xe",
+    "Chỗ quay xe",
+    "Biển gộp làn đường theo phương tiện",
+    "Đi chậm",
+    "Cấm xe tải"
+  ],
+  "total_classes_in_file": 52,
+  "total_classes_in_labels": 52,
+  "total_classes_union": 52,
+  "unknown_class_ids_in_labels": [],
+  "total_images_found": 3216,
+  "corrupted_images_count": 0,
+  "labeled_images_count": 3191,
+  "images_without_label_count": 0,
+  "empty_label_files_count": 25,
+  "orphan_label_files_count": 2,
+  "parse_errors_count": 0,
+  "parse_errors_sample": [],
+  "label_formats_detected": {
+    "yolo_bbox_norm": 8334
+  },
+  "sample_label_lines": [
+    "0001.txt: 46 0.368750 0.509259 0.018750 0.033333",
+    "0002.txt: 46 0.385417 0.537963 0.018750 0.035185",
+    "0003.txt: 46 0.472053 0.522558 0.022574 0.039772",
+    "0004.txt: 46 0.474881 0.509119 0.024595 0.042586",
+    "0005.txt: 46 0.510938 0.537037 0.021875 0.037037",
+    "0006.txt: 46 0.530593 0.563342 0.023485 0.042469",
+    "0007.txt: 46 0.553646 0.618519 0.019792 0.037037",
+    "0008.txt: 46 0.568750 0.621296 0.020833 0.035185",
+    "0009.txt: 46 0.529687 0.567593 0.023958 0.042593",
+    "0010.txt: 46 0.525521 0.558333 0.023958 0.042593"
+  ],
+  "total_instances": 8334,
+  "multi_sign_images_count": 2169,
+  "multi_sign_images_ratio_pct": 67.97,
+  "signs_per_image_distribution": {
+    "0": 25,
+    "1": 1022,
+    "2": 994,
+    "3": 424,
+    "4": 296,
+    "5": 195,
+    "6": 126,
+    "7": 63,
+    "8": 20,
+    "9": 9,
+    "10": 17,
+    "11": 15,
+    "12": 10
+  },
+  "image_extensions": {
+    ".jpg": 3216
+  },
+  "image_channels": {
+    "3": 3216
+  },
+  "top_10_resolutions": {
+    "960x540": 2364,
+    "1920x1080": 813,
+    "540x960": 39
+  },
+  "image_width_stats": {
+    "min": 540.0,
+    "p10": 960.0,
+    "p25": 960.0,
+    "median": 960.0,
+    "mean": 1197.59,
+    "p75": 1920.0,
+    "p90": 1920.0,
+    "max": 1920.0
+  },
+  "image_height_stats": {
+    "min": 540.0,
+    "p10": 540.0,
+    "p25": 540.0,
+    "median": 540.0,
+    "mean": 681.6,
+    "p75": 1080.0,
+    "p90": 1080.0,
+    "max": 1080.0
+  },
+  "bbox_width_stats": {
+    "min": 6.0,
+    "p10": 16.32,
+    "p25": 23.0,
+    "median": 34.0,
+    "mean": 46.14,
+    "p75": 56.0,
+    "p90": 89.0,
+    "max": 400.0
+  },
+  "bbox_height_stats": {
+    "min": 5.0,
+    "p10": 16.0,
+    "p25": 22.2,
+    "median": 33.45,
+    "mean": 44.49,
+    "p75": 54.0,
+    "p90": 87.0,
+    "max": 475.0
+  },
+  "bbox_min_side_stats": {
+    "min": 5.0,
+    "p10": 15.0,
+    "p25": 22.0,
+    "median": 32.0,
+    "mean": 42.56,
+    "p75": 52.0,
+    "p90": 82.0,
+    "max": 324.0
+  },
+  "bbox_area_stats": {
+    "min": 40.0,
+    "p10": 256.01,
+    "p25": 528.0,
+    "median": 1155.01,
+    "mean": 3288.75,
+    "p75": 3025.02,
+    "p90": 7801.96,
+    "max": 126452.1
+  },
+  "imbalance": {
+    "min_samples_threshold": 15,
+    "max_class_count": 1071,
+    "min_nonzero_class_count": 3,
+    "imbalance_ratio_max_over_min": 357.0,
+    "zero_instance_classes_count": 0,
+    "rare_classes_lt_threshold_count": 3,
+    "rare_classes": [
+      {
+        "class_id": 21,
+        "class_name": "Đường bị thu hẹp về phía trái",
+        "instance_count": 11,
+        "unique_image_count": 11
+      },
+      {
+        "class_id": 44,
+        "class_name": "Nguy hiểm khác",
+        "instance_count": 3,
+        "unique_image_count": 3
+      },
+      {
+        "class_id": 51,
+        "class_name": "Chú ý chướng ngại vật – vòng tránh sang bên phải",
+        "instance_count": 5,
+        "unique_image_count": 5
+      }
+    ]
+  },
+  "all_classes": [
+    {
+      "class_id": 0,
+      "class_name": "Đường người đi bộ cắt ngang",
+      "instance_count": 312,
+      "unique_image_count": 312
+    },
+    {
+      "class_id": 1,
+      "class_name": "Đường giao nhau (ngã ba bên phải)",
+      "instance_count": 22,
+      "unique_image_count": 22
+    },
+    {
+      "class_id": 2,
+      "class_name": "Cấm đi ngược chiều",
+      "instance_count": 470,
+      "unique_image_count": 467
+    },
+    {
+      "class_id": 3,
+      "class_name": "Phải đi vòng sang bên phải",
+      "instance_count": 454,
+      "unique_image_count": 454
+    },
+    {
+      "class_id": 4,
+      "class_name": "Giao nhau với đường đồng cấp",
+      "instance_count": 33,
+      "unique_image_count": 33
+    },
+    {
+      "class_id": 5,
+      "class_name": "Giao nhau với đường không ưu tiên",
+      "instance_count": 256,
+      "unique_image_count": 256
+    },
+    {
+      "class_id": 6,
+      "class_name": "Chỗ ngoặt nguy hiểm vòng bên trái",
+      "instance_count": 182,
+      "unique_image_count": 163
+    },
+    {
+      "class_id": 7,
+      "class_name": "Cấm rẽ trái",
+      "instance_count": 247,
+      "unique_image_count": 247
+    },
+    {
+      "class_id": 8,
+      "class_name": "Bến xe buýt",
+      "instance_count": 213,
+      "unique_image_count": 213
+    },
+    {
+      "class_id": 9,
+      "class_name": "Nơi giao nhau chạy theo vòng xuyến",
+      "instance_count": 43,
+      "unique_image_count": 43
+    },
+    {
+      "class_id": 10,
+      "class_name": "Cấm dừng và đỗ xe",
+      "instance_count": 1071,
+      "unique_image_count": 1030
+    },
+    {
+      "class_id": 11,
+      "class_name": "Chỗ quay xe",
+      "instance_count": 26,
+      "unique_image_count": 26
+    },
+    {
+      "class_id": 12,
+      "class_name": "Biển gộp làn đường theo phương tiện",
+      "instance_count": 280,
+      "unique_image_count": 279
+    },
+    {
+      "class_id": 13,
+      "class_name": "Đi chậm",
+      "instance_count": 372,
+      "unique_image_count": 371
+    },
+    {
+      "class_id": 14,
+      "class_name": "Cấm xe tải",
+      "instance_count": 85,
+      "unique_image_count": 47
+    },
+    {
+      "class_id": 15,
+      "class_name": "Đường bị thu hẹp về phía phải",
+      "instance_count": 29,
+      "unique_image_count": 29
+    },
+    {
+      "class_id": 16,
+      "class_name": "Giới hạn chiều cao",
+      "instance_count": 73,
+      "unique_image_count": 73
+    },
+    {
+      "class_id": 17,
+      "class_name": "Cấm quay đầu",
+      "instance_count": 105,
+      "unique_image_count": 105
+    },
+    {
+      "class_id": 18,
+      "class_name": "Cấm ô tô khách và ô tô tải",
+      "instance_count": 214,
+      "unique_image_count": 154
+    },
+    {
+      "class_id": 19,
+      "class_name": "Cấm rẽ phải và quay đầu",
+      "instance_count": 29,
+      "unique_image_count": 29
+    },
+    {
+      "class_id": 20,
+      "class_name": "Cấm ô tô",
+      "instance_count": 52,
+      "unique_image_count": 52
+    },
+    {
+      "class_id": 21,
+      "class_name": "Đường bị thu hẹp về phía trái",
+      "instance_count": 11,
+      "unique_image_count": 11
+    },
+    {
+      "class_id": 22,
+      "class_name": "Gồ giảm tốc phía trước",
+      "instance_count": 131,
+      "unique_image_count": 92
+    },
+    {
+      "class_id": 23,
+      "class_name": "Cấm xe hai và ba bánh",
+      "instance_count": 465,
+      "unique_image_count": 465
+    },
+    {
+      "class_id": 24,
+      "class_name": "Kiểm tra",
+      "instance_count": 56,
+      "unique_image_count": 56
+    },
+    {
+      "class_id": 25,
+      "class_name": "Chỉ dành cho xe máy*",
+      "instance_count": 25,
+      "unique_image_count": 25
+    },
+    {
+      "class_id": 26,
+      "class_name": "Chướng ngoại vật phía trước",
+      "instance_count": 80,
+      "unique_image_count": 80
+    },
+    {
+      "class_id": 27,
+      "class_name": "Trẻ em",
+      "instance_count": 36,
+      "unique_image_count": 36
+    },
+    {
+      "class_id": 28,
+      "class_name": "Xe tải và xe công*",
+      "instance_count": 27,
+      "unique_image_count": 27
+    },
+    {
+      "class_id": 29,
+      "class_name": "Cấm mô tô và xe máy",
+      "instance_count": 45,
+      "unique_image_count": 45
+    },
+    {
+      "class_id": 30,
+      "class_name": "Chỉ dành cho xe tải*",
+      "instance_count": 138,
+      "unique_image_count": 138
+    },
+    {
+      "class_id": 31,
+      "class_name": "Đường có camera giám sát",
+      "instance_count": 38,
+      "unique_image_count": 38
+    },
+    {
+      "class_id": 32,
+      "class_name": "Cấm rẽ phải",
+      "instance_count": 186,
+      "unique_image_count": 186
+    },
+    {
+      "class_id": 33,
+      "class_name": "Nhiều chỗ ngoặt nguy hiểm liên tiếp, chỗ đầu tiên sang phải",
+      "instance_count": 19,
+      "unique_image_count": 19
+    },
+    {
+      "class_id": 34,
+      "class_name": "Cấm xe sơ-mi rơ-moóc",
+      "instance_count": 82,
+      "unique_image_count": 82
+    },
+    {
+      "class_id": 35,
+      "class_name": "Cấm rẽ trái và phải",
+      "instance_count": 87,
+      "unique_image_count": 87
+    },
+    {
+      "class_id": 36,
+      "class_name": "Cấm đi thẳng và rẽ phải",
+      "instance_count": 75,
+      "unique_image_count": 75
+    },
+    {
+      "class_id": 37,
+      "class_name": "Đường giao nhau (ngã ba bên trái)",
+      "instance_count": 47,
+      "unique_image_count": 47
+    },
+    {
+      "class_id": 38,
+      "class_name": "Giới hạn tốc độ (50km/h)",
+      "instance_count": 189,
+      "unique_image_count": 114
+    },
+    {
+      "class_id": 39,
+      "class_name": "Giới hạn tốc độ (60km/h)",
+      "instance_count": 459,
+      "unique_image_count": 342
+    },
+    {
+      "class_id": 40,
+      "class_name": "Giới hạn tốc độ (80km/h)",
+      "instance_count": 210,
+      "unique_image_count": 210
+    },
+    {
+      "class_id": 41,
+      "class_name": "Giới hạn tốc độ (40km/h)",
+      "instance_count": 275,
+      "unique_image_count": 274
+    },
+    {
+      "class_id": 42,
+      "class_name": "Các xe chỉ được rẽ trái",
+      "instance_count": 21,
+      "unique_image_count": 21
+    },
+    {
+      "class_id": 43,
+      "class_name": "Chiều cao tĩnh không thực tế",
+      "instance_count": 27,
+      "unique_image_count": 27
+    },
+    {
+      "class_id": 44,
+      "class_name": "Nguy hiểm khác",
+      "instance_count": 3,
+      "unique_image_count": 3
+    },
+    {
+      "class_id": 45,
+      "class_name": "Đường một chiều",
+      "instance_count": 195,
+      "unique_image_count": 190
+    },
+    {
+      "class_id": 46,
+      "class_name": "Cấm đỗ xe",
+      "instance_count": 435,
+      "unique_image_count": 423
+    },
+    {
+      "class_id": 47,
+      "class_name": "Cấm ô tô quay đầu xe (được rẽ trái)",
+      "instance_count": 16,
+      "unique_image_count": 16
+    },
+    {
+      "class_id": 48,
+      "class_name": "Giao nhau với đường sắt có rào chắn",
+      "instance_count": 41,
+      "unique_image_count": 41
+    },
+    {
+      "class_id": 49,
+      "class_name": "Cấm rẽ trái và quay đầu xe",
+      "instance_count": 221,
+      "unique_image_count": 120
+    },
+    {
+      "class_id": 50,
+      "class_name": "Chỗ ngoặt nguy hiểm vòng bên phải",
+      "instance_count": 121,
+      "unique_image_count": 105
+    },
+    {
+      "class_id": 51,
+      "class_name": "Chú ý chướng ngại vật – vòng tránh sang bên phải",
+      "instance_count": 5,
+      "unique_image_count": 5
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "model_name": "M1_HOG_SVM",
+  "seed": 42,
+  "feature_dim": 1764,
+  "num_train_samples_raw": 5780,
+  "num_train_samples_after_oversample": 6014,
+  "num_val_samples": 1255,
+  "num_classes": 52,
+  "num_support_vectors": 5491,
+  "feature_extract_sec": 25.08,
+  "svm_fit_sec": 99.44,
+  "weights_path": "D:\\FUTURE\\NAM_3_HK1\\XuLyAnh\\ProjectV4_Gemini\\VietnameseTrafficSign\\weights\\hog_svm.joblib",
+  "weights_size_mb": 42.91,
+  "train_accuracy_pct": 99.97,
+  "val_accuracy_pct": 95.22,
+  "val_f1_macro_pct": 92.99,
+  "val_f1_weighted_pct": 95.12,
+  "preprocessing_comparison": [
+    {
+      "variant": "Không tiền xử lý (chỉ Resize 64×64)",
+      "denoise": "none",
+      "contrast": "none",
+      "val_accuracy": 97.13,
+      "val_f1_macro": 94.67,
+      "val_f1_weighted": 97.06,
+      "fit_time_sec": 87.7
+    },
+    {
+      "variant": "Khử nhiễu Gaussian (3×3)",
+      "denoise": "gaussian",
+      "contrast": "none",
+      "val_accuracy": 97.05,
+      "val_f1_macro": 94.49,
+      "val_f1_weighted": 96.97,
+      "fit_time_sec": 55.34
+    },
+    {
+      "variant": "Khử nhiễu Bilateral (d=5)",
+      "denoise": "bilateral",
+      "contrast": "none",
+      "val_accuracy": 96.57,
+      "val_f1_macro": 93.97,
+      "val_f1_weighted": 96.49,
+      "fit_time_sec": 53.18
+    },
+    {
+      "variant": "Tăng tương phản CLAHE (LAB-L)",
+      "denoise": "none",
+      "contrast": "clahe",
+      "val_accuracy": 94.98,
+      "val_f1_macro": 93.47,
+      "val_f1_weighted": 94.91,
+      "fit_time_sec": 62.75
+    },
+    {
+      "variant": "Đầy đủ: Bilateral + CLAHE [Đề xuất]",
+      "denoise": "bilateral",
+      "contrast": "clahe",
+      "val_accuracy": 95.22,
+      "val_f1_macro": 92.99,
+      "val_f1_weighted": 95.12,
+      "fit_time_sec": 60.63
+    }
+  ]
+}

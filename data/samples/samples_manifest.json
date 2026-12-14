@@ -1,0 +1,626 @@
+[
+  {
+    "filename": "sample_id00.png",
+    "class_id": 0,
+    "class_name": "Đường người đi bộ cắt ngang",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.224",
+    "source_image": "archive/images/0858.jpg",
+    "crop_size": [
+      152,
+      137
+    ]
+  },
+  {
+    "filename": "sample_id01.png",
+    "class_id": 1,
+    "class_name": "Đường giao nhau (ngã ba bên phải)",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.207b",
+    "source_image": "archive/images/0495.jpg",
+    "crop_size": [
+      103,
+      82
+    ]
+  },
+  {
+    "filename": "sample_id02.png",
+    "class_id": 2,
+    "class_name": "Cấm đi ngược chiều",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.102",
+    "source_image": "archive/images/2522.jpg",
+    "crop_size": [
+      194,
+      179
+    ]
+  },
+  {
+    "filename": "sample_id03.png",
+    "class_id": 3,
+    "class_name": "Phải đi vòng sang bên phải",
+    "group_name": "Biển hiệu lệnh",
+    "qcvn_code": "R.302a",
+    "source_image": "archive/images/2522.jpg",
+    "crop_size": [
+      197,
+      184
+    ]
+  },
+  {
+    "filename": "sample_id04.png",
+    "class_id": 4,
+    "class_name": "Giao nhau với đường đồng cấp",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.205a",
+    "source_image": "archive/images/1726.jpg",
+    "crop_size": [
+      121,
+      92
+    ]
+  },
+  {
+    "filename": "sample_id05.png",
+    "class_id": 5,
+    "class_name": "Giao nhau với đường không ưu tiên",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.207a",
+    "source_image": "archive/images/0858.jpg",
+    "crop_size": [
+      147,
+      135
+    ]
+  },
+  {
+    "filename": "sample_id06.png",
+    "class_id": 6,
+    "class_name": "Chỗ ngoặt nguy hiểm vòng bên trái",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.201a",
+    "source_image": "archive/images/3037.jpg",
+    "crop_size": [
+      277,
+      258
+    ]
+  },
+  {
+    "filename": "sample_id07.png",
+    "class_id": 7,
+    "class_name": "Cấm rẽ trái",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.123a",
+    "source_image": "archive/images/0686.jpg",
+    "crop_size": [
+      112,
+      131
+    ]
+  },
+  {
+    "filename": "sample_id08.png",
+    "class_id": 8,
+    "class_name": "Bến xe buýt",
+    "group_name": "Biển chỉ dẫn",
+    "qcvn_code": "I.434a",
+    "source_image": "archive/images/0156.jpg",
+    "crop_size": [
+      104,
+      168
+    ]
+  },
+  {
+    "filename": "sample_id09.png",
+    "class_id": 9,
+    "class_name": "Nơi giao nhau chạy theo vòng xuyến",
+    "group_name": "Biển hiệu lệnh",
+    "qcvn_code": "R.303",
+    "source_image": "archive/images/0185.jpg",
+    "crop_size": [
+      159,
+      158
+    ]
+  },
+  {
+    "filename": "sample_id10.png",
+    "class_id": 10,
+    "class_name": "Cấm dừng và đỗ xe",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.130",
+    "source_image": "archive/images/2541.jpg",
+    "crop_size": [
+      186,
+      194
+    ]
+  },
+  {
+    "filename": "sample_id11.png",
+    "class_id": 11,
+    "class_name": "Chỗ quay xe",
+    "group_name": "Biển chỉ dẫn",
+    "qcvn_code": "I.409",
+    "source_image": "archive/images/0237.jpg",
+    "crop_size": [
+      75,
+      76
+    ]
+  },
+  {
+    "filename": "sample_id12.png",
+    "class_id": 12,
+    "class_name": "Biển gộp làn đường theo phương tiện",
+    "group_name": "Biển chỉ dẫn",
+    "qcvn_code": "R.415",
+    "source_image": "archive/images/2608.jpg",
+    "crop_size": [
+      376,
+      245
+    ]
+  },
+  {
+    "filename": "sample_id13.png",
+    "class_id": 13,
+    "class_name": "Đi chậm",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.245a",
+    "source_image": "archive/images/2950.jpg",
+    "crop_size": [
+      286,
+      257
+    ]
+  },
+  {
+    "filename": "sample_id14.png",
+    "class_id": 14,
+    "class_name": "Cấm xe tải",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.106a",
+    "source_image": "archive/images/3157.jpg",
+    "crop_size": [
+      126,
+      132
+    ]
+  },
+  {
+    "filename": "sample_id15.png",
+    "class_id": 15,
+    "class_name": "Đường bị thu hẹp về phía phải",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.203c",
+    "source_image": "archive/images/0459.jpg",
+    "crop_size": [
+      65,
+      59
+    ]
+  },
+  {
+    "filename": "sample_id16.png",
+    "class_id": 16,
+    "class_name": "Giới hạn chiều cao",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.117",
+    "source_image": "archive/images/0593.jpg",
+    "crop_size": [
+      189,
+      135
+    ]
+  },
+  {
+    "filename": "sample_id17.png",
+    "class_id": 17,
+    "class_name": "Cấm quay đầu",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.124a",
+    "source_image": "archive/images/2865.jpg",
+    "crop_size": [
+      177,
+      174
+    ]
+  },
+  {
+    "filename": "sample_id18.png",
+    "class_id": 18,
+    "class_name": "Cấm ô tô khách và ô tô tải",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.107",
+    "source_image": "archive/images/0593.jpg",
+    "crop_size": [
+      123,
+      146
+    ]
+  },
+  {
+    "filename": "sample_id19.png",
+    "class_id": 19,
+    "class_name": "Cấm rẽ phải và quay đầu",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.124f",
+    "source_image": "archive/images/0675.jpg",
+    "crop_size": [
+      153,
+      139
+    ]
+  },
+  {
+    "filename": "sample_id20.png",
+    "class_id": 20,
+    "class_name": "Cấm ô tô",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.103a",
+    "source_image": "archive/images/0665.jpg",
+    "crop_size": [
+      84,
+      90
+    ]
+  },
+  {
+    "filename": "sample_id21.png",
+    "class_id": 21,
+    "class_name": "Đường bị thu hẹp về phía trái",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.203b",
+    "source_image": "archive/images/0739.jpg",
+    "crop_size": [
+      101,
+      105
+    ]
+  },
+  {
+    "filename": "sample_id22.png",
+    "class_id": 22,
+    "class_name": "Gồ giảm tốc phía trước",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.221b",
+    "source_image": "archive/images/0768.jpg",
+    "crop_size": [
+      45,
+      40
+    ]
+  },
+  {
+    "filename": "sample_id23.png",
+    "class_id": 23,
+    "class_name": "Cấm xe hai và ba bánh",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.104",
+    "source_image": "archive/images/1271.jpg",
+    "crop_size": [
+      117,
+      110
+    ]
+  },
+  {
+    "filename": "sample_id24.png",
+    "class_id": 24,
+    "class_name": "Kiểm tra",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.129",
+    "source_image": "archive/images/0796.jpg",
+    "crop_size": [
+      50,
+      43
+    ]
+  },
+  {
+    "filename": "sample_id25.png",
+    "class_id": 25,
+    "class_name": "Chỉ dành cho xe máy*",
+    "group_name": "Biển chỉ dẫn",
+    "qcvn_code": "S.505a",
+    "source_image": "archive/images/1294.jpg",
+    "crop_size": [
+      133,
+      106
+    ]
+  },
+  {
+    "filename": "sample_id26.png",
+    "class_id": 26,
+    "class_name": "Chướng ngoại vật phía trước",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.246a",
+    "source_image": "archive/images/1004.jpg",
+    "crop_size": [
+      106,
+      91
+    ]
+  },
+  {
+    "filename": "sample_id27.png",
+    "class_id": 27,
+    "class_name": "Trẻ em",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.225",
+    "source_image": "archive/images/1096.jpg",
+    "crop_size": [
+      120,
+      107
+    ]
+  },
+  {
+    "filename": "sample_id28.png",
+    "class_id": 28,
+    "class_name": "Xe tải và xe công*",
+    "group_name": "Biển chỉ dẫn",
+    "qcvn_code": "S.505a",
+    "source_image": "archive/images/2909.jpg",
+    "crop_size": [
+      52,
+      54
+    ]
+  },
+  {
+    "filename": "sample_id29.png",
+    "class_id": 29,
+    "class_name": "Cấm mô tô và xe máy",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.104",
+    "source_image": "archive/images/1699.jpg",
+    "crop_size": [
+      65,
+      61
+    ]
+  },
+  {
+    "filename": "sample_id30.png",
+    "class_id": 30,
+    "class_name": "Chỉ dành cho xe tải*",
+    "group_name": "Biển chỉ dẫn",
+    "qcvn_code": "S.505a",
+    "source_image": "archive/images/1621.jpg",
+    "crop_size": [
+      256,
+      237
+    ]
+  },
+  {
+    "filename": "sample_id31.png",
+    "class_id": 31,
+    "class_name": "Đường có camera giám sát",
+    "group_name": "Biển chỉ dẫn",
+    "qcvn_code": "I.449",
+    "source_image": "archive/images/1120.jpg",
+    "crop_size": [
+      272,
+      327
+    ]
+  },
+  {
+    "filename": "sample_id32.png",
+    "class_id": 32,
+    "class_name": "Cấm rẽ phải",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.123b",
+    "source_image": "archive/images/3180.jpg",
+    "crop_size": [
+      218,
+      218
+    ]
+  },
+  {
+    "filename": "sample_id33.png",
+    "class_id": 33,
+    "class_name": "Nhiều chỗ ngoặt nguy hiểm liên tiếp, chỗ đầu tiên sang phải",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.202b",
+    "source_image": "archive/images/2492.jpg",
+    "crop_size": [
+      115,
+      100
+    ]
+  },
+  {
+    "filename": "sample_id34.png",
+    "class_id": 34,
+    "class_name": "Cấm xe sơ-mi rơ-moóc",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.108a",
+    "source_image": "archive/images/0698.jpg",
+    "crop_size": [
+      112,
+      126
+    ]
+  },
+  {
+    "filename": "sample_id35.png",
+    "class_id": 35,
+    "class_name": "Cấm rẽ trái và phải",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.137",
+    "source_image": "archive/images/2860.jpg",
+    "crop_size": [
+      289,
+      269
+    ]
+  },
+  {
+    "filename": "sample_id36.png",
+    "class_id": 36,
+    "class_name": "Cấm đi thẳng và rẽ phải",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.138",
+    "source_image": "archive/images/1621.jpg",
+    "crop_size": [
+      236,
+      204
+    ]
+  },
+  {
+    "filename": "sample_id37.png",
+    "class_id": 37,
+    "class_name": "Đường giao nhau (ngã ba bên trái)",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.207c",
+    "source_image": "archive/images/1619.jpg",
+    "crop_size": [
+      190,
+      159
+    ]
+  },
+  {
+    "filename": "sample_id38.png",
+    "class_id": 38,
+    "class_name": "Giới hạn tốc độ (50km/h)",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.127",
+    "source_image": "archive/images/3041.jpg",
+    "crop_size": [
+      70,
+      70
+    ]
+  },
+  {
+    "filename": "sample_id39.png",
+    "class_id": 39,
+    "class_name": "Giới hạn tốc độ (60km/h)",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.127",
+    "source_image": "archive/images/2608.jpg",
+    "crop_size": [
+      113,
+      117
+    ]
+  },
+  {
+    "filename": "sample_id40.png",
+    "class_id": 40,
+    "class_name": "Giới hạn tốc độ (80km/h)",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.127",
+    "source_image": "archive/images/2242.jpg",
+    "crop_size": [
+      64,
+      55
+    ]
+  },
+  {
+    "filename": "sample_id41.png",
+    "class_id": 41,
+    "class_name": "Giới hạn tốc độ (40km/h)",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.127",
+    "source_image": "archive/images/1294.jpg",
+    "crop_size": [
+      176,
+      193
+    ]
+  },
+  {
+    "filename": "sample_id42.png",
+    "class_id": 42,
+    "class_name": "Các xe chỉ được rẽ trái",
+    "group_name": "Biển hiệu lệnh",
+    "qcvn_code": "R.301c",
+    "source_image": "archive/images/0375.jpg",
+    "crop_size": [
+      80,
+      83
+    ]
+  },
+  {
+    "filename": "sample_id43.png",
+    "class_id": 43,
+    "class_name": "Chiều cao tĩnh không thực tế",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.239b",
+    "source_image": "archive/images/0590.jpg",
+    "crop_size": [
+      97,
+      100
+    ]
+  },
+  {
+    "filename": "sample_id44.png",
+    "class_id": 44,
+    "class_name": "Nguy hiểm khác",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.247",
+    "source_image": "archive/images/0672.jpg",
+    "crop_size": [
+      64,
+      65
+    ]
+  },
+  {
+    "filename": "sample_id45.png",
+    "class_id": 45,
+    "class_name": "Đường một chiều",
+    "group_name": "Biển hiệu lệnh",
+    "qcvn_code": "R.301a",
+    "source_image": "archive/images/2461.jpg",
+    "crop_size": [
+      91,
+      91
+    ]
+  },
+  {
+    "filename": "sample_id46.png",
+    "class_id": 46,
+    "class_name": "Cấm đỗ xe",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.131a",
+    "source_image": "archive/images/2613.jpg",
+    "crop_size": [
+      194,
+      183
+    ]
+  },
+  {
+    "filename": "sample_id47.png",
+    "class_id": 47,
+    "class_name": "Cấm ô tô quay đầu xe (được rẽ trái)",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.124b",
+    "source_image": "archive/images/3179.jpg",
+    "crop_size": [
+      41,
+      43
+    ]
+  },
+  {
+    "filename": "sample_id48.png",
+    "class_id": 48,
+    "class_name": "Giao nhau với đường sắt có rào chắn",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.210",
+    "source_image": "archive/images/3114.jpg",
+    "crop_size": [
+      125,
+      120
+    ]
+  },
+  {
+    "filename": "sample_id49.png",
+    "class_id": 49,
+    "class_name": "Cấm rẽ trái và quay đầu xe",
+    "group_name": "Biển báo cấm",
+    "qcvn_code": "P.124e",
+    "source_image": "archive/images/0270.jpg",
+    "crop_size": [
+      65,
+      63
+    ]
+  },
+  {
+    "filename": "sample_id50.png",
+    "class_id": 50,
+    "class_name": "Chỗ ngoặt nguy hiểm vòng bên phải",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.201b",
+    "source_image": "archive/images/2895.jpg",
+    "crop_size": [
+      143,
+      136
+    ]
+  },
+  {
+    "filename": "sample_id51.png",
+    "class_id": 51,
+    "class_name": "Chú ý chướng ngại vật – vòng tránh sang bên phải",
+    "group_name": "Biển báo nguy hiểm",
+    "qcvn_code": "W.246b",
+    "source_image": "archive/images/0530.jpg",
+    "crop_size": [
+      33,
+      29
+    ]
+  }
+]
