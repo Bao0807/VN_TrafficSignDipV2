@@ -2,7 +2,7 @@
    VN-Sign AI — Design System (sinh từ ui-ux-pro-max)
    - Palette: Primary #1E40AF | Secondary #3B82F6 | Amber #F59E0B | Bg #F8FAFC
    - Text: #0F172A (contrast > 14:1) | Muted #475569 (contrast > 7:1)
-   - Typography: Fira Sans (body) + Fira Code (metrics/IDs) + fallback offline
+   - Typography: Be Vietnam Pro (tiếng Việt chuẩn) + JetBrains Mono (metrics/IDs) + fallback offline
    - 100% self-contained CSS (hoạt động OFFLINE hoàn toàn, không phụ thuộc CDN)
    ============================================================================ */
 
@@ -25,8 +25,8 @@
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.06);
   --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.14);
-  --font-sans: "Fira Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-mono: "Fira Code", "Cascadia Code", Consolas, monospace;
+  --font-sans: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
 
   /* QCVN 41:2019 semantic group tokens */
   --grp-cam-fg: #b91c1c;
