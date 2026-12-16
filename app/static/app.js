@@ -1,14 +1,15 @@
 /* ============================================================================
    VN-Sign AI — Frontend Controller (Vanilla JS, 100% Offline, FastAPI REST)
-   Hỗ trợ: Biển đã cắt | Ảnh đường phố (HSV) | So sánh 3 mô hình | Camera giả lập
+   Hỗ trợ: Biển đã cắt | Ảnh đường phố (YOLOv8n) | So sánh 3 mô hình | Camera giả lập
    ============================================================================ */
 
 const state = {
   models: [],
+  yoloReady: false,
   selectedModel: "mobilenetv2",
-  localizerMode: "full_image", // "full_image" | "hsv_contour"
+  localizerMode: "full_image", // "full_image" | "yolo"
   defaultCropThreshold: 0.6,
-  defaultCameraThreshold: 0.8,
+  defaultCameraThreshold: 0.65,
   samples: [],
   sampleGroupFilter: "all",
   sampleSearchQuery: "",
@@ -19,7 +20,6 @@ const state = {
   reportsData: null,
   activeReportTab: "overview",
   webcamStream: null,
-  streetShowMask: false,
 };
 
 const cam = {
@@ -159,16 +159,18 @@ async function initApp() {
     ]);
 
     state.models = healthRes.models || [];
+    state.yoloReady = Boolean(healthRes.yolo_ready);
     state.samples = samplesRes.samples || [];
     state.streetFrames = simRes.frames || [];
 
     const readyModels = state.models.filter((m) => m.ready);
     const pill = $("#systemStatusPill");
-    if (readyModels.length === state.models.length && readyModels.length > 0) {
-      $("#systemStatusText").textContent = `${readyModels.length}/3 mô hình sẵn sàng`;
+    if (readyModels.length === state.models.length && readyModels.length > 0 && state.yoloReady) {
+      $("#systemStatusText").textContent = `${readyModels.length}/3 mô hình + YOLO sẵn sàng`;
       pill.classList.remove("warn");
     } else {
-      $("#systemStatusText").textContent = `${readyModels.length}/3 mô hình`;
+      const yTag = state.yoloReady ? "+ YOLO" : "(thiếu YOLO ONNX)";
+      $("#systemStatusText").textContent = `${readyModels.length}/3 mô hình ${yTag}`;
       pill.classList.add("warn");
     }
 
@@ -176,7 +178,7 @@ async function initApp() {
     $("#optDenoise").checked = Boolean(healthRes.default_denoise);
     $("#optClahe").checked = Boolean(healthRes.default_clahe);
     state.defaultCropThreshold = Number(healthRes.default_threshold ?? 0.6);
-    state.defaultCameraThreshold = Number(healthRes.camera_default_threshold ?? 0.8);
+    state.defaultCameraThreshold = Number(healthRes.camera_default_threshold ?? 0.65);
 
     $("#optThreshold").value = String(state.defaultCropThreshold);
     $("#optThresholdVal").textContent = `${Math.round(state.defaultCropThreshold * 100)}%`;
@@ -361,11 +363,11 @@ function switchLocalizerMode(mode) {
     btn.setAttribute("aria-checked", String(active));
   });
 
-  const isStreet = mode === "hsv_contour";
+  const isStreet = mode === "yolo";
   $("#cropSamplesBlock").classList.toggle("hidden", isStreet);
   $("#streetSamplesBlock").classList.toggle("hidden", !isStreet);
 
-  // Điều chỉnh ngưỡng mặc định tương ứng (60% cho biển cắt, 80% cho đường phố chống báo giả)
+  // Điều chỉnh ngưỡng mặc định tương ứng (60% cho biển cắt, 65% cho đường phố YOLO)
   const targetTh = isStreet ? state.defaultCameraThreshold : state.defaultCropThreshold;
   $("#optThreshold").value = String(targetTh);
   $("#optThresholdVal").textContent = `${Math.round(targetTh * 100)}%`;
@@ -451,7 +453,7 @@ async function runPredict() {
   const fd = new FormData();
   if (state.uploadedFile) {
     fd.append("file", state.uploadedFile);
-  } else if (state.localizerMode === "hsv_contour" && state.activeStreetIndex !== null) {
+  } else if (state.localizerMode === "yolo" && state.activeStreetIndex !== null) {
     fd.append("street_sim_index", String(state.activeStreetIndex));
   } else if (state.activeSample) {
     fd.append("sample_filename", state.activeSample);
@@ -473,7 +475,7 @@ async function runPredict() {
     if (!res.ok) {
       throw new Error(data.detail || "Lỗi khi nhận dạng ảnh");
     }
-    if (data.mode === "hsv_contour") {
+    if (data.mode === "yolo") {
       renderStreetResult(data);
     } else {
       renderPredictResult(data);
@@ -586,7 +588,6 @@ function renderPredictResult(data) {
 
 function renderStreetResult(data) {
   const dets = data.detections || [];
-  state.streetShowMask = false;
 
   $("#streetModelTag").textContent = `${data.model_code} ${data.model_name}`;
   $("#streetCountVal").textContent = String(dets.length);
@@ -595,19 +596,15 @@ function renderStreetResult(data) {
   $("#streetTotalMs").textContent = `${Number(data.timings_ms.total_ms || 0).toFixed(1)} ms • ${data.fps} FPS`;
 
   const mainImg = $("#streetResultImg");
-  const maskImg = $("#streetMaskImg");
   mainImg.src = data.annotated_image;
-  maskImg.src = data.hsv_mask_image || "";
   mainImg.classList.remove("hidden");
-  maskImg.classList.add("hidden");
-  $("#toggleStreetMaskBtn").textContent = "Xem mặt nạ HSV";
 
   const gtText = data.num_gt_boxes ? ` • Ảnh gốc có ${data.num_gt_boxes} biển chuẩn` : "";
   $("#streetDetSummary").textContent = `Ngưỡng lọc ≥ ${Math.round(Number(data.threshold) * 100)}%${gtText}`;
 
   const grid = $("#streetDetGrid");
   if (dets.length === 0) {
-    grid.innerHTML = `<div class="street-empty-card">Chưa phát hiện biển báo nào đạt ngưỡng ≥ ${Math.round(Number(data.threshold) * 100)}%. Thử giảm thanh Ngưỡng tin cậy hoặc bấm "Xem mặt nạ HSV" để kiểm tra vùng màu.</div>`;
+    grid.innerHTML = `<div class="street-empty-card">Chưa phát hiện biển báo nào đạt ngưỡng ≥ ${Math.round(Number(data.threshold) * 100)}%. Hãy thử giảm thanh Ngưỡng tin cậy nếu biển ở quá xa hoặc mờ.</div>`;
   } else {
     grid.innerHTML = dets
       .map((d) => {
@@ -886,13 +883,11 @@ function switchCameraSource(src) {
     }
   } else if (src === "video") {
     $("#camStageImg").classList.add("hidden");
-    $("#camMaskWrap").classList.add("hidden");
     $("#camEmptyState").classList.remove("hidden");
     $("#camEmptyTitle").textContent = "Chọn tệp video hành trình (.mp4, .avi, .mov)";
     $("#camEmptySub").textContent = "Hệ thống đọc từng khung hình và vẽ khung biển báo trực tiếp qua MJPEG";
   } else if (src === "webcam") {
     $("#camStageImg").classList.add("hidden");
-    $("#camMaskWrap").classList.add("hidden");
     $("#camEmptyState").classList.remove("hidden");
     $("#camEmptyTitle").textContent = "Webcam trực tiếp trên trình duyệt";
     $("#camEmptySub").textContent = "Bấm 'Bật Webcam trực tiếp' và đưa ảnh biển báo trước ống kính";
@@ -978,13 +973,6 @@ function applyCameraFrameResponse(data, tagText) {
   stageImg.src = data.annotated_image;
   stageImg.classList.remove("hidden");
 
-  if ($("#camOptMask").checked && data.hsv_mask_image) {
-    $("#camMaskImg").src = data.hsv_mask_image;
-    $("#camMaskWrap").classList.remove("hidden");
-  } else {
-    $("#camMaskWrap").classList.add("hidden");
-  }
-
   $("#camKpiFps").textContent = `${Number(data.fps || 0).toFixed(1)} FPS`;
   $("#camKpiDet").textContent = String((data.detections || []).length);
   $("#camKpiRaw").textContent = String(data.raw_boxes_count || 0);
@@ -1016,7 +1004,6 @@ async function fetchAndRenderSimFrame(index, { useTracker = false, resetTracker 
   fd.append("confidence_threshold", $("#camThreshold").value);
   fd.append("use_tracker", String(useTracker));
   fd.append("show_gt", String($("#camOptGt").checked));
-  fd.append("include_mask", String($("#camOptMask").checked));
   fd.append("session_id", cam.simSessionId);
   fd.append("reset_tracker", String(resetTracker));
 
@@ -1085,13 +1072,11 @@ function startVideoStream() {
     model: cam.model,
     confidence_threshold: $("#camThreshold").value,
     use_tracker: String($("#camOptTracker").checked),
-    show_mask: String($("#camOptMask").checked),
     target_fps: "8",
     _t: String(Date.now()),
   });
 
   $("#camEmptyState").classList.add("hidden");
-  $("#camMaskWrap").classList.add("hidden");
   const img = $("#camStageImg");
   img.src = `/api/camera/video/${cam.videoJobId}/stream?${params.toString()}`;
   img.classList.remove("hidden");
@@ -1218,7 +1203,6 @@ async function runLiveWebcamLoop() {
     fd.append("model", cam.model);
     fd.append("confidence_threshold", $("#camThreshold").value);
     fd.append("use_tracker", String($("#camOptTracker").checked));
-    fd.append("include_mask", String($("#camOptMask").checked));
     fd.append("session_id", cam.liveSessionId);
     fd.append("reset_tracker", String(first));
     first = false;
@@ -1311,18 +1295,9 @@ document.addEventListener("DOMContentLoaded", () => {
     renderFilteredSampleStrip();
   });
 
-  // Street Mask toggle & Lightbox
-  $("#toggleStreetMaskBtn").addEventListener("click", () => {
-    state.streetShowMask = !state.streetShowMask;
-    $("#streetResultImg").classList.toggle("hidden", state.streetShowMask);
-    $("#streetMaskImg").classList.toggle("hidden", !state.streetShowMask);
-    $("#toggleStreetMaskBtn").textContent = state.streetShowMask ? "Xem ảnh kết quả" : "Xem mặt nạ HSV";
-  });
+  // Street result Lightbox
   $("#streetResultImg").addEventListener("click", () =>
-    openLightbox($("#streetResultImg").src, "Ảnh đường phố đã định vị & phân loại")
-  );
-  $("#streetMaskImg").addEventListener("click", () =>
-    openLightbox($("#streetMaskImg").src, "Mặt nạ 3 màu HSV (Đỏ / Xanh lam / Vàng) sau Morphology")
+    openLightbox($("#streetResultImg").src, "Ảnh đường phố đã định vị (YOLOv8n) & phân loại")
   );
 
   // Dropzone & Upload
@@ -1389,19 +1364,11 @@ document.addEventListener("DOMContentLoaded", () => {
       fetchAndRenderSimFrame(cam.simIndex, { useTracker: false, resetTracker: true });
     }
   });
-  $("#camOptMask").addEventListener("change", () => {
-    if (cam.source === "sim" && !cam.simPlaying && state.streetFrames.length > 0) {
-      fetchAndRenderSimFrame(cam.simIndex, { useTracker: false, resetTracker: false });
-    }
-  });
   $("#camOptGt").addEventListener("change", () => {
     if (cam.source === "sim" && !cam.simPlaying && state.streetFrames.length > 0) {
       fetchAndRenderSimFrame(cam.simIndex, { useTracker: false, resetTracker: false });
     }
   });
-  $("#camMaskImg").addEventListener("click", () =>
-    openLightbox($("#camMaskImg").src, "Mặt nạ 3 màu HSV trực tiếp")
-  );
 
   // Sim playback controls
   $("#camSimPlayBtn").addEventListener("click", () => {

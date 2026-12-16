@@ -5,7 +5,7 @@ Kiến trúc tách bạch chuẩn thực tế (Production):
     Frontend (HTML/CSS/JS tại app/static/)
         <--> REST API & MJPEG Stream (FastAPI tại app/main.py)
         <--> Đầu mối duy nhất `TrafficSignPipeline.process_frame()` (src/pipeline.py)
-             & Động cơ Camera + Tracking (`src/camera.py`)
+             & Động cơ Camera + Tracking (`src/camera.py`, dùng `YoloLocalizer` YOLOv8n 1 lớp)
 
 Khởi chạy trên Windows CPU (OFFLINE):
     uvicorn app.main:app --host 127.0.0.1 --port 8000
@@ -44,11 +44,17 @@ from src.camera import (
     TemporalTracker,
     build_test_simulation_catalog,
 )
-from src.pipeline import BaseClassifier, TrafficSignPipeline, create_classifier
+from src.pipeline import (
+    BaseClassifier,
+    BaseLocalizer,
+    TrafficSignPipeline,
+    create_classifier,
+    create_localizer,
+)
 from src.utils import load_classes, load_config, read_image_bgr, resolve_path
 
 # =============================================================================
-# CẤU HÌNH & BỘ ĐỆM MÔ HÌNH / PHIÊN CAMERA TRONG RAM
+# CẤU HÌNH & BỘ ĐỆM MÔ HÌNH / LOCALIZER / PHIÊN CAMERA TRONG RAM
 # =============================================================================
 
 BASE_CONFIG = load_config("configs/config.yaml")
@@ -79,6 +85,7 @@ MODEL_META: dict[str, dict[str, str]] = {
 }
 
 _CLASSIFIER_CACHE: dict[str, BaseClassifier] = {}
+_LOCALIZER_CACHE: dict[str, BaseLocalizer] = {}
 _SIM_CATALOG_CACHE: list[dict[str, Any]] | None = None
 _SESSION_TRACKERS: OrderedDict[str, TemporalTracker] = OrderedDict()
 _VIDEO_JOBS: OrderedDict[str, dict[str, Any]] = OrderedDict()
@@ -89,7 +96,7 @@ MAX_VIDEO_BYTES = 80 * 1024 * 1024  # Giới hạn 80 MB cho video tải lên
 
 
 def _get_classifier(model_key: str) -> BaseClassifier:
-    """Nạp và giữ mô hình trong RAM để mọi lượt gọi sau phản hồi tức thì."""
+    """Nạp và giữ mô hình phân loại trong RAM để mọi lượt gọi sau phản hồi tức thì."""
     key = model_key.strip().lower()
     if key not in MODEL_META:
         raise HTTPException(status_code=400, detail=f"Mô hình không hợp lệ: {model_key}")
@@ -102,6 +109,29 @@ def _get_classifier(model_key: str) -> BaseClassifier:
             )
         _CLASSIFIER_CACHE[key] = create_classifier(BASE_CONFIG, CLASSES_MAP, classifier_name=key)
     return _CLASSIFIER_CACHE[key]
+
+
+def _get_localizer(loc_key: str) -> BaseLocalizer:
+    """Nạp và giữ bộ định vị (`full_image` hoặc `yolo`) trong RAM để suy luận nhanh trên CPU."""
+    key = loc_key.strip().lower()
+    if key not in ("full_image", "yolo"):
+        raise HTTPException(status_code=400, detail=f"Bộ định vị không hợp lệ: {loc_key}")
+    if key not in _LOCALIZER_CACHE:
+        if key == "yolo":
+            w_path = resolve_path(
+                BASE_CONFIG.get("localizers", {}).get("yolo", {}).get("weights_path", "weights/yolo_sign_localizer.onnx")
+            )
+            if not w_path.exists():
+                raise HTTPException(
+                    status_code=404,
+                    detail=(
+                        f"Chưa có tệp trọng số định vị YOLO ({w_path.name}). "
+                        "Hãy chạy `notebooks/07_train_yolo_localizer.ipynb` trên Google Colab (T4 GPU ~5-8 phút) "
+                        "và đặt tệp `yolo_sign_localizer.onnx` vào thư mục `weights/`."
+                    ),
+                )
+        _LOCALIZER_CACHE[key] = create_localizer(BASE_CONFIG, localizer_name=key)
+    return _LOCALIZER_CACHE[key]
 
 
 def _get_sim_catalog() -> list[dict[str, Any]]:
@@ -160,16 +190,18 @@ def _build_pipeline(
     confidence_threshold: float,
     localizer_name: str = "full_image",
 ) -> TrafficSignPipeline:
-    """Tạo Pipeline nhẹ dùng lại Classifier đã cache trong RAM, cập nhật tham số tức thời."""
+    """Tạo Pipeline nhẹ dùng lại Localizer & Classifier đã cache trong RAM."""
     cfg = deepcopy(BASE_CONFIG)
     cfg["preprocessing"]["denoise"]["enabled"] = bool(denoise)
     cfg["preprocessing"]["contrast"]["enabled"] = bool(clahe)
     cfg["pipeline"]["confidence_threshold"] = float(confidence_threshold)
 
+    loc = _get_localizer(localizer_name)
     clf = _get_classifier(model_key)
     return TrafficSignPipeline(
         config=cfg,
         localizer_name=localizer_name,
+        localizer=loc,
         classifier_name=model_key,
         classifier=clf,
         classes_map=CLASSES_MAP,
@@ -216,7 +248,7 @@ async def _load_input_image(
     sample_filename: str | None,
     street_sim_index: int | None = None,
 ) -> tuple[np.ndarray, dict[str, Any] | None, list[dict[str, Any]] | None]:
-    """Đọc ảnh BGR từ tệp upload, bộ 16 ảnh biển đã cắt, HOẶC ảnh đường phố tập Test."""
+    """Đọc ảnh BGR từ tệp upload, bộ 52 ảnh biển đã cắt, HOẶC ảnh đường phố tập Test."""
     if file is not None and file.filename:
         raw_bytes = await file.read()
         if not raw_bytes:
@@ -335,15 +367,18 @@ def _run_street_scene_inference(
     confidence_threshold: float,
     gt_boxes: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Chạy `HSVContourLocalizer` + Classifier trên ảnh toàn cảnh đường phố (nhiều biển báo)."""
+    """Chạy `YoloLocalizer` (YOLOv8n 1 lớp) + Classifier trên ảnh toàn cảnh đường phố."""
     cfg = deepcopy(BASE_CONFIG)
     cfg["preprocessing"]["denoise"]["enabled"] = bool(denoise)
     cfg["preprocessing"]["contrast"]["enabled"] = bool(clahe)
+    loc = _get_localizer("yolo")
     clf = _get_classifier(model_key)
 
     proc = CameraFrameProcessor(
         config=cfg,
         classes_map=CLASSES_MAP,
+        localizer_name="yolo",
+        localizer=loc,
         classifier_name=model_key,
         classifier=clf,
         confidence_threshold=confidence_threshold,
@@ -354,14 +389,9 @@ def _run_street_scene_inference(
         draw_hud=False,
         gt_boxes=None,
     )
-    mask_uri = (
-        _encode_bgr_data_uri(cam_res.hsv_mask_bgr, max_dim=1100, as_jpeg=True, quality=85)
-        if cam_res.hsv_mask_bgr is not None
-        else ""
-    )
 
     return {
-        "mode": "hsv_contour",
+        "mode": "yolo",
         "model_key": model_key,
         "model_code": MODEL_META[model_key]["code"],
         "model_name": MODEL_META[model_key]["name"],
@@ -370,7 +400,6 @@ def _run_street_scene_inference(
         "timings_ms": cam_res.timings_ms,
         "fps": cam_res.fps,
         "annotated_image": _encode_bgr_data_uri(cam_res.annotated_bgr, max_dim=1200, as_jpeg=True, quality=88),
-        "hsv_mask_image": mask_uri,
         "detections": _serialize_camera_detections(cam_res.detections),
         "num_gt_boxes": len(gt_boxes) if gt_boxes else None,
     }
@@ -382,8 +411,8 @@ def _run_street_scene_inference(
 
 app = FastAPI(
     title="VN-Sign AI — Nhận dạng Biển báo Giao thông Việt Nam",
-    description="REST API & Camera giả lập nhận dạng 52 loại biển báo đường bộ Việt Nam (QCVN 41:2019/BGTVT).",
-    version="1.1.0",
+    description="REST API & Camera giả lập (YOLOv8n + M1/M2/M3) nhận dạng 52 loại biển báo QCVN 41:2019/BGTVT.",
+    version="2.0.0",
 )
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
@@ -401,7 +430,7 @@ def serve_home() -> FileResponse:
 
 @app.get("/api/health")
 def api_health() -> dict[str, Any]:
-    """Kiểm tra trạng thái hệ thống và danh sách trọng số sẵn sàng."""
+    """Kiểm tra trạng thái hệ thống, danh sách trọng số phân loại và bộ định vị YOLO."""
     models_status = []
     for key, meta in MODEL_META.items():
         w_path = resolve_path(BASE_CONFIG["models"][key]["weights_path"])
@@ -417,23 +446,33 @@ def api_health() -> dict[str, Any]:
                 "size_mb": size_mb,
             }
         )
+
+    yolo_w = resolve_path(
+        BASE_CONFIG.get("localizers", {}).get("yolo", {}).get("weights_path", "weights/yolo_sign_localizer.onnx")
+    )
+    yolo_ready = yolo_w.exists()
+    yolo_size_mb = round(yolo_w.stat().st_size / (1024 * 1024), 2) if yolo_ready else 0.0
     cam_cfg = BASE_CONFIG.get("camera", {})
+
     return {
         "status": "ok",
         "num_classes": len(CLASSES_MAP),
         "default_model": BASE_CONFIG["pipeline"]["classifier"],
         "default_threshold": float(BASE_CONFIG["pipeline"]["confidence_threshold"]),
-        "camera_default_threshold": float(cam_cfg.get("confidence_threshold", 0.80)),
+        "camera_default_threshold": float(cam_cfg.get("confidence_threshold", 0.65)),
         "default_denoise": bool(BASE_CONFIG["preprocessing"]["denoise"]["enabled"]),
         "default_clahe": bool(BASE_CONFIG["preprocessing"]["contrast"]["enabled"]),
-        "localizers": ["full_image", "hsv_contour"],
+        "localizers": ["full_image", "yolo"],
+        "yolo_ready": yolo_ready,
+        "yolo_size_mb": yolo_size_mb,
+        "yolo_weights_name": yolo_w.name,
         "models": models_status,
     }
 
 
 @app.get("/api/samples")
 def api_samples() -> dict[str, Any]:
-    """Trả về danh sách ảnh biển báo đã cắt offline từ tập Test để thử nhanh 1-click."""
+    """Trả về danh sách đủ 52 ảnh biển báo đã cắt offline từ tập Test để thử nhanh 1-click."""
     manifest_file = SAMPLES_DIR / "samples_manifest.json"
     if not manifest_file.exists():
         return {"samples": []}
@@ -461,14 +500,14 @@ async def api_predict(
     """
     Nhận dạng biển báo theo 2 chế độ:
       - `localizer="full_image"`: ảnh biển báo đã cắt sẵn (hiển thị 5 bước tiền xử lý + Grad-CAM).
-      - `localizer="hsv_contour"`: ảnh đường phố toàn cảnh (tự định vị nhiều biển bằng HSV + Contour).
+      - `localizer="yolo"`: ảnh đường phố toàn cảnh (tự định vị nhiều biển bằng YOLOv8n 1 lớp).
     """
     loc_key = localizer.strip().lower()
-    if loc_key not in ("full_image", "hsv_contour"):
+    if loc_key not in ("full_image", "yolo"):
         raise HTTPException(status_code=400, detail=f"Bộ định vị không hợp lệ: {localizer}")
 
     img_bgr, gt_info, gt_boxes = await _load_input_image(file, sample_filename, street_sim_index)
-    if loc_key == "hsv_contour":
+    if loc_key == "yolo":
         payload = _run_street_scene_inference(
             img_bgr=img_bgr,
             model_key=model,
@@ -571,16 +610,15 @@ async def api_camera_frame(
     file: UploadFile | None = File(default=None),
     sim_index: int | None = Form(default=None),
     model: str = Form(default="mobilenetv2"),
-    confidence_threshold: float = Form(default=0.80),
+    confidence_threshold: float = Form(default=0.65),
     use_tracker: bool = Form(default=True),
     show_gt: bool = Form(default=False),
-    include_mask: bool = Form(default=False),
     session_id: str = Form(default="default"),
     reset_tracker: bool = Form(default=False),
 ) -> dict[str, Any]:
     """
     Xử lý 1 khung hình Camera giả lập (từ Webcam trực tiếp HOẶC chuỗi ảnh đường phố tập Test),
-    duy trì `TemporalTracker` theo `session_id` để chống báo giả nhấp nháy.
+    dùng `YoloLocalizer` + `TemporalTracker` theo `session_id`.
     """
     frame_meta: dict[str, Any] = {}
     gt_boxes: list[dict[str, Any]] | None = None
@@ -610,10 +648,13 @@ async def api_camera_frame(
     else:
         raise HTTPException(status_code=400, detail="Cần cung cấp `file` khung hình hoặc `sim_index`.")
 
+    loc = _get_localizer("yolo")
     clf = _get_classifier(model)
     proc = CameraFrameProcessor(
         config=BASE_CONFIG,
         classes_map=CLASSES_MAP,
+        localizer_name="yolo",
+        localizer=loc,
         classifier_name=model,
         classifier=clf,
         confidence_threshold=confidence_threshold,
@@ -627,17 +668,12 @@ async def api_camera_frame(
         gt_boxes=gt_boxes if show_gt else None,
     )
 
-    mask_uri = ""
-    if include_mask and cam_res.hsv_mask_bgr is not None:
-        mask_uri = _encode_bgr_data_uri(cam_res.hsv_mask_bgr, max_dim=960, as_jpeg=True, quality=82)
-
     return {
         "model_key": model,
         "model_code": MODEL_META[model]["code"],
         "model_name": MODEL_META[model]["name"],
         "frame_meta": frame_meta,
         "annotated_image": _encode_bgr_data_uri(cam_res.annotated_bgr, max_dim=1120, as_jpeg=True, quality=84),
-        "hsv_mask_image": mask_uri,
         "raw_boxes_count": int(cam_res.raw_boxes_count),
         "timings_ms": cam_res.timings_ms,
         "fps": cam_res.fps,
@@ -722,9 +758,8 @@ async def api_camera_upload_video(file: UploadFile = File(...)) -> dict[str, Any
 def api_camera_video_stream(
     job_id: str,
     model: str = Query(default="mobilenetv2"),
-    confidence_threshold: float = Query(default=0.80, ge=0.20, le=0.98),
+    confidence_threshold: float = Query(default=0.65, ge=0.20, le=0.98),
     use_tracker: bool = Query(default=True),
-    show_mask: bool = Query(default=False),
     target_fps: float = Query(default=8.0, ge=1.0, le=30.0),
 ) -> StreamingResponse:
     """Phát luồng MJPEG (`multipart/x-mixed-replace`) xử lý từng khung hình video hành trình."""
@@ -732,10 +767,13 @@ def api_camera_video_stream(
     if not job or not Path(job["path"]).exists():
         raise HTTPException(status_code=404, detail="Không tìm thấy phiên video.")
 
+    loc = _get_localizer("yolo")
     clf = _get_classifier(model)
     proc = CameraFrameProcessor(
         config=BASE_CONFIG,
         classes_map=CLASSES_MAP,
+        localizer_name="yolo",
+        localizer=loc,
         classifier_name=model,
         classifier=clf,
         confidence_threshold=confidence_threshold,
@@ -770,18 +808,6 @@ def api_camera_video_stream(
                 )
 
                 out_bgr = cam_res.annotated_bgr
-                # Nếu bật mặt nạ HSV, chèn cửa sổ PIP nhỏ góc dưới phải để tiện quan sát đồng thời
-                if show_mask and cam_res.hsv_mask_bgr is not None:
-                    oh, ow = out_bgr.shape[:2]
-                    pip_w = max(160, ow // 4)
-                    pip_h = max(90, int(round(pip_w * cam_res.hsv_mask_bgr.shape[0] / max(1, cam_res.hsv_mask_bgr.shape[1]))))
-                    pip = cv2.resize(cam_res.hsv_mask_bgr, (pip_w, pip_h), interpolation=cv2.INTER_AREA)
-                    out_bgr = out_bgr.copy()
-                    y0, x0 = max(0, oh - pip_h - 10), max(0, ow - pip_w - 10)
-                    out_bgr[y0 : y0 + pip_h, x0 : x0 + pip_w] = pip
-                    cv2.rectangle(out_bgr, (x0, y0), (x0 + pip_w, y0 + pip_h), (255, 255, 255), 2)
-
-                # Cập nhật telemetry trực tiếp cho thanh KPI và Nhật ký bên phải
                 job["frame_idx"] = frame_i
                 job["processed_frames"] += 1
                 job["fps"] = cam_res.fps
@@ -805,10 +831,8 @@ def api_camera_video_stream(
                                 "crop_image": _encode_bgr_data_uri(det.crop_bgr, max_dim=88, as_jpeg=True, quality=82),
                             },
                         )
-                    # Giữ tối đa 40 sự kiện gần nhất
                     job["events"] = job["events"][:40]
 
-                # Thu gọn khung hình phát cho mượt nếu video gốc quá lớn (> 1120 px)
                 oh, ow = out_bgr.shape[:2]
                 if ow > 1120:
                     sc = 1120.0 / ow
@@ -902,7 +926,8 @@ def api_reports() -> dict[str, Any]:
             ("fig_5_9_ablation_chart.png", "Nghiên cứu triệt tiêu (Ablation) & Cải tiến"),
         ],
         "localizer": [
-            ("fig_7_1_hsv_localizer_steps.png", "Định vị biển báo đường phố: HSV + Morphology + Contour + MobileNetV2"),
+            ("fig_7_1_yolo_localizer_steps.png", "Định vị biển báo đường phố: YOLOv8n (1 lớp) + MobileNetV2"),
+            ("fig_7_0_yolo_training_curves.png", "Đường cong huấn luyện bộ định vị YOLOv8n (1 lớp)"),
         ],
         "data": [
             ("fig_3_1_class_distribution.png", "Phân bố 52 lớp biển báo (EDA)"),

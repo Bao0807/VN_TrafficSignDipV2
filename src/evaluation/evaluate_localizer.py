@@ -1,17 +1,16 @@
 """
-Đánh giá định lượng bộ định vị `HSVContourLocalizer` bằng chỉ số IoU trên đúng
-478 ảnh toàn cảnh đường phố tập TEST gốc trong `data/raw/` (theo `split_images.json`).
+Đánh giá định lượng bộ định vị `YoloLocalizer` (`YOLOv8n` 1 lớp `traffic_sign`) bằng chỉ số IoU
+trên đúng 478 ảnh toàn cảnh đường phố tập TEST gốc trong `data/raw/` (theo `split_images.json`).
 
 Đo hai cấp độ minh bạch cho báo cáo (Chương 7):
-  1. Định vị thuần túy (`HSVContourLocalizer`): Recall, Precision @ IoU >= 0.3 / 0.5,
-     Mean IoU của các cặp khớp, số ứng viên/ảnh và thời gian định vị (ms/ảnh).
-  2. Đầu cuối nối tiếp (`HSVContourLocalizer` + `MobileNetV2`, lọc theo ngưỡng `camera.confidence_threshold`):
-     đo mức cải thiện Precision nhờ loại bỏ ứng viên nền giả và độ chính xác phân loại
-     trên các biển báo định vị đúng.
+  1. Định vị thuần túy (`YoloLocalizer` ONNX): Recall, Precision, F1 @ IoU >= 0.50 / 0.30,
+     Mean IoU của các cặp khớp và thời gian định vị trên CPU (ms/ảnh).
+  2. Đầu cuối nối tiếp (`YoloLocalizer` + `MobileNetV2`, lọc theo ngưỡng `camera.confidence_threshold`):
+     đo độ chính xác phân loại 52 lớp trên các biển báo được YOLO tự cắt và tổng thời gian CPU.
 
 Xuất:
   - `reports/tables/table_7_1_localizer_iou_eval.csv`
-  - `reports/figures/fig_7_1_hsv_localizer_steps.png`
+  - `reports/figures/fig_7_1_yolo_localizer_steps.png`
 """
 
 from __future__ import annotations
@@ -32,8 +31,9 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
+from src.camera import annotate_frame
 from src.data.eda import discover_image_label_pairs, parse_yolo_label_file
-from src.localizers.hsv_contour import HSVContourLocalizer, compute_iou
+from src.localizers.geometry import compute_iou
 from src.pipeline import BBox, TrafficSignPipeline
 from src.utils import load_classes, load_config, read_image_bgr, resolve_path
 
@@ -43,10 +43,7 @@ def _match_boxes_greedy(
     pred_boxes: list[BBox],
     iou_thresh: float,
 ) -> tuple[int, list[float], list[tuple[int, int, float]]]:
-    """
-    Ghép cặp tham lam 1-1 giữa `gt_boxes` và `pred_boxes` theo IoU giảm dần.
-    Trả về `(num_tp, matched_ious, matched_pairs[(gt_idx, pred_idx, iou)])`.
-    """
+    """Ghép cặp tham lam 1-1 giữa `gt_boxes` và `pred_boxes` theo IoU giảm dần."""
     if not gt_boxes or not pred_boxes:
         return 0, [], []
 
@@ -76,15 +73,15 @@ def _match_boxes_greedy(
     return len(matched_pairs), matched_ious, matched_pairs
 
 
-def _plot_hsv_localizer_showcase(
+def _plot_yolo_localizer_showcase(
     examples: list[dict[str, Any]],
     save_path: Path,
 ) -> None:
-    """Hình 7.1: Minh họa 3 ảnh đường phố Test gốc (Ảnh gốc + GT/Pred | Mặt nạ HSV | Crop khớp)."""
+    """Hình 7.1: Minh họa 3 ảnh đường phố Test gốc (GT vs YOLO | Kết quả phân loại MobileNetV2)."""
     if not examples:
         return
     rows = len(examples)
-    fig, axes = plt.subplots(rows, 3, figsize=(16, 4.2 * rows))
+    fig, axes = plt.subplots(rows, 2, figsize=(15, 4.3 * rows))
     if rows == 1:
         axes = np.expand_dims(axes, axis=0)
 
@@ -93,7 +90,7 @@ def _plot_hsv_localizer_showcase(
         h, w = img_rgb.shape[:2]
         thick = max(2, int(min(h, w) / 220))
 
-        # Cột 1: Ảnh gốc vẽ GT (xanh lá) và Dự đoán HSV (đỏ)
+        # Cột 1: Ảnh gốc vẽ GT (xanh lá) và Dự đoán YOLOv8n (đỏ)
         vis_gt_pred = img_rgb.copy()
         for g in ex["gt_boxes"]:
             cv2.rectangle(
@@ -108,50 +105,32 @@ def _plot_hsv_localizer_showcase(
 
         axes[r, 0].imshow(vis_gt_pred)
         axes[r, 0].set_title(
-            f"{ex['image_name']} — GT (Xanh lá: {len(ex['gt_boxes'])}) vs HSV (Đỏ: {len(ex['raw_pred_boxes'])})",
-            fontsize=9.5,
+            f"{ex['image_name']} — GT (Xanh lá: {len(ex['gt_boxes'])}) vs YOLOv8n (Đỏ: {len(ex['raw_pred_boxes'])})",
+            fontsize=10,
             fontweight="bold",
         )
         axes[r, 0].axis("off")
 
-        # Cột 2: Mặt nạ màu HSV tổng hợp (Đỏ / Xanh lam / Vàng sau Morphology)
-        mask_rgb = cv2.cvtColor(ex["mask_vis_bgr"], cv2.COLOR_BGR2RGB)
-        axes[r, 1].imshow(mask_rgb)
-        axes[r, 1].set_title("Mặt nạ 3 màu HSV (Đỏ / Xanh / Vàng) sau Morphology", fontsize=9.5)
-        axes[r, 1].axis("off")
-
-        # Cột 3: Kết quả sau khi lọc qua M3 MobileNetV2 (conf >= ngưỡng)
-        vis_final = img_rgb.copy()
-        font_scale = max(0.48, min(0.70, w / 1900.0))
-        font_thick = max(1, thick - 1)
-        for idx_p, (b, pred) in enumerate(ex["accepted_preds"]):
-            cv2.rectangle(vis_final, (b.x1, b.y1), (b.x2, b.y2), (30, 64, 175), thick + 1)
-            tag = f"ID:{pred.label_id:02d} {pred.confidence*100:.0f}%"
-            (tw, th), _ = cv2.getTextSize(tag, cv2.FONT_HERSHEY_SIMPLEX, font_scale, font_thick)
-            # Xen kẽ đặt nhãn phía trên hoặc dưới khung để giảm chồng lấp khi nhiều biển sát nhau
-            tx = max(2, min(b.x1, w - tw - 6))
-            ty_top = b.y1 - 6 if (idx_p % 2 == 0 and b.y1 > th + 12) else min(h - 4, b.y2 + th + 6)
-            cv2.rectangle(vis_final, (tx - 2, ty_top - th - 4), (tx + tw + 4, ty_top + 3), (15, 23, 42), -1)
-            cv2.putText(
-                vis_final,
-                tag,
-                (tx + 1, ty_top - 1),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                font_scale,
-                (255, 255, 255),
-                font_thick,
-                cv2.LINE_AA,
-            )
-        axes[r, 2].imshow(vis_final)
-        axes[r, 2].set_title(
-            f"Sau lọc MobileNetV2 (giữ {len(ex['accepted_preds'])} biển | Mean IoU={ex['mean_iou']:.2f})",
-            fontsize=9.5,
+        # Cột 2: Kết quả đầu cuối YOLO + MobileNetV2 với nhãn tiếng Việt có dấu (Pillow)
+        dets_with_id = [(b, p, i + 1) for i, (b, p) in enumerate(ex["accepted_preds"])]
+        vis_final_bgr = annotate_frame(
+            frame_bgr=ex["img_bgr"],
+            detections=dets_with_id,
+            fps=0.0,
+            raw_candidates_count=len(ex["raw_pred_boxes"]),
+            gt_boxes=None,
+            draw_hud=False,
+        )
+        axes[r, 1].imshow(cv2.cvtColor(vis_final_bgr, cv2.COLOR_BGR2RGB))
+        axes[r, 1].set_title(
+            f"Đầu cuối YOLOv8n + MobileNetV2 ({len(ex['accepted_preds'])} biển | Mean IoU={ex['mean_iou']:.2f})",
+            fontsize=10,
             fontweight="bold",
         )
-        axes[r, 2].axis("off")
+        axes[r, 1].axis("off")
 
     fig.suptitle(
-        "Minh họa bộ định vị HSVContourLocalizer + MobileNetV2 trên ảnh đường phố tập Test gốc",
+        "Minh họa bộ định vị YoloLocalizer (YOLOv8n 1 lớp) + MobileNetV2 trên ảnh đường phố tập Test gốc",
         fontsize=12.5,
         fontweight="bold",
         y=0.995,
@@ -162,11 +141,11 @@ def _plot_hsv_localizer_showcase(
     plt.close(fig)
 
 
-def evaluate_hsv_localizer_on_test(
+def evaluate_yolo_localizer_on_test(
     config_path: str | Path = "configs/config.yaml",
     split_name: str = "test",
 ) -> pd.DataFrame:
-    """Chạy đánh giá IoU của `HSVContourLocalizer` và chuỗi đầu cuối với `MobileNetV2`."""
+    """Chạy đánh giá IoU của `YoloLocalizer` và chuỗi đầu cuối với `MobileNetV2`."""
     cfg = load_config(config_path)
     raw_dir = resolve_path(cfg["paths"]["raw_dir"])
     proc_dir = resolve_path(cfg["paths"]["processed_dir"])
@@ -179,21 +158,18 @@ def evaluate_hsv_localizer_on_test(
     target_rel_images: list[str] = split_map[split_name]
 
     _, pairs, _ = discover_image_label_pairs(raw_dir)
-    # Bản đồ rel_path -> (img_path, label_path)
     rel_lookup: dict[str, tuple[Path, Path | None]] = {
         img_p.relative_to(raw_dir).as_posix(): (img_p, lbl_p) for img_p, lbl_p in pairs.items()
     }
 
-    cam_conf_thresh = float(cfg.get("camera", {}).get("confidence_threshold", 0.80))
+    cam_conf_thresh = float(cfg.get("camera", {}).get("confidence_threshold", 0.65))
     pipe = TrafficSignPipeline(
         config=cfg,
-        localizer_name="hsv_contour",
+        localizer_name="yolo",
         classifier_name="mobilenetv2",
         classes_map=classes_map,
     )
-    localizer: HSVContourLocalizer = pipe.localizer  # type: ignore[assignment]
 
-    # Thống kê cấp độ 1: Raw HSVContourLocalizer (tất cả GT và GT kích thước vừa/lớn >= 28 px)
     total_gt_all = 0
     total_gt_ge28 = 0
     total_raw_preds = 0
@@ -204,7 +180,6 @@ def evaluate_hsv_localizer_on_test(
     ious_raw_30: list[float] = []
     loc_times_ms: list[float] = []
 
-    # Thống kê cấp độ 2: End-to-End HSVContourLocalizer + MobileNetV2 (lọc conf >= cam_conf_thresh)
     total_e2e_preds = 0
     tp_e2e_50 = 0
     tp_e2e_30 = 0
@@ -214,7 +189,7 @@ def evaluate_hsv_localizer_on_test(
 
     showcase_candidates: list[dict[str, Any]] = []
 
-    print(f"Đang đánh giá HSVContourLocalizer trên {len(target_rel_images)} ảnh đường phố tập {split_name.upper()}...")
+    print(f"Đang đánh giá YoloLocalizer (YOLOv8n ONNX) trên {len(target_rel_images)} ảnh đường phố tập {split_name.upper()}...")
     for rel_key in target_rel_images:
         if rel_key not in rel_lookup:
             continue
@@ -233,7 +208,6 @@ def evaluate_hsv_localizer_on_test(
         total_gt_all += len(gt_all)
         total_gt_ge28 += len(gt_ge28)
 
-        # Chạy đầy đủ pipeline (Localizer -> Crop -> Preprocessor -> MobileNetV2)
         t0 = time.perf_counter()
         res = pipe.process_frame(img_bgr, return_intermediates=False)
         e2e_ms = (time.perf_counter() - t0) * 1000.0
@@ -253,7 +227,6 @@ def evaluate_hsv_localizer_on_test(
         ious_raw_50.extend(ious50)
         ious_raw_30.extend(ious30)
 
-        # Lọc theo ngưỡng tin cậy của MobileNetV2 (chống báo giả)
         accepted_pairs = [
             (b, p) for b, p in zip(res.boxes, res.predictions) if p.confidence >= cam_conf_thresh
         ]
@@ -273,79 +246,96 @@ def evaluate_hsv_localizer_on_test(
             if int(gt_all[gi]["class_id"]) == int(acc_preds[pi].label_id):
                 e2e_correct_cls_30 += 1
 
-        # Chọn vài ảnh đẹp có >= 2 biển khớp đúng để minh họa Hình 7.1
-        if etp50 >= 2 and len(showcase_candidates) < 6:
+        if etp50 >= 2 and len(showcase_candidates) < 12:
             showcase_candidates.append(
                 {
                     "image_name": img_path.name,
                     "img_bgr": img_bgr,
                     "gt_boxes": gt_all,
                     "raw_pred_boxes": raw_boxes,
-                    "mask_vis_bgr": localizer.last_debug_masks["combined_vis"].copy(),
                     "accepted_preds": accepted_pairs,
                     "mean_iou": float(np.mean(eious50)) if eious50 else 0.0,
                     "score_sort": etp50 + (float(np.mean(eious50)) if eious50 else 0.0),
                 }
             )
 
+    def _f1(rec: float, prec: float) -> float:
+        return round(2.0 * rec * prec / max(rec + prec, 1e-6), 2)
+
     n_imgs = len(loc_times_ms)
+    rec_raw_50 = round(100.0 * tp_raw_50 / max(1, total_gt_all), 2)
+    prec_raw_50 = round(100.0 * tp_raw_50 / max(1, total_raw_preds), 2)
+    rec_raw_ge28 = round(100.0 * tp_raw_ge28_50 / max(1, total_gt_ge28), 2)
+    prec_raw_ge28 = round(100.0 * tp_raw_ge28_50 / max(1, total_raw_preds), 2)
+    rec_raw_30 = round(100.0 * tp_raw_30 / max(1, total_gt_all), 2)
+    prec_raw_30 = round(100.0 * tp_raw_30 / max(1, total_raw_preds), 2)
+    rec_e2e_50 = round(100.0 * tp_e2e_50 / max(1, total_gt_all), 2)
+    prec_e2e_50 = round(100.0 * tp_e2e_50 / max(1, total_e2e_preds), 2)
+    rec_e2e_30 = round(100.0 * tp_e2e_30 / max(1, total_gt_all), 2)
+    prec_e2e_30 = round(100.0 * tp_e2e_30 / max(1, total_e2e_preds), 2)
+
     rows = [
         {
-            "stage": "HSVContourLocalizer thuần (IoU >= 0.50, mọi biển)",
+            "stage": "YoloLocalizer thuần (IoU >= 0.50, mọi biển)",
             "num_images": n_imgs,
             "total_gt": total_gt_all,
             "total_predicted_boxes": total_raw_preds,
             "matched_tp": tp_raw_50,
-            "recall_pct": round(100.0 * tp_raw_50 / max(1, total_gt_all), 2),
-            "precision_pct": round(100.0 * tp_raw_50 / max(1, total_raw_preds), 2),
+            "recall_pct": rec_raw_50,
+            "precision_pct": prec_raw_50,
+            "f1_pct": _f1(rec_raw_50, prec_raw_50),
             "mean_iou": round(float(np.mean(ious_raw_50)), 3) if ious_raw_50 else 0.0,
             "cls_acc_on_matched_pct": None,
             "avg_time_ms": round(float(np.mean(loc_times_ms)), 2),
         },
         {
-            "stage": "HSVContourLocalizer thuần (IoU >= 0.50, biển >= 28 px)",
+            "stage": "YoloLocalizer thuần (IoU >= 0.50, biển >= 28 px)",
             "num_images": n_imgs,
             "total_gt": total_gt_ge28,
             "total_predicted_boxes": total_raw_preds,
             "matched_tp": tp_raw_ge28_50,
-            "recall_pct": round(100.0 * tp_raw_ge28_50 / max(1, total_gt_ge28), 2),
-            "precision_pct": round(100.0 * tp_raw_ge28_50 / max(1, total_raw_preds), 2),
+            "recall_pct": rec_raw_ge28,
+            "precision_pct": prec_raw_ge28,
+            "f1_pct": _f1(rec_raw_ge28, prec_raw_ge28),
             "mean_iou": round(float(np.mean(ious_raw_50)), 3) if ious_raw_50 else 0.0,
             "cls_acc_on_matched_pct": None,
             "avg_time_ms": round(float(np.mean(loc_times_ms)), 2),
         },
         {
-            "stage": "HSVContourLocalizer thuần (IoU >= 0.30, mọi biển)",
+            "stage": "YoloLocalizer thuần (IoU >= 0.30, mọi biển)",
             "num_images": n_imgs,
             "total_gt": total_gt_all,
             "total_predicted_boxes": total_raw_preds,
             "matched_tp": tp_raw_30,
-            "recall_pct": round(100.0 * tp_raw_30 / max(1, total_gt_all), 2),
-            "precision_pct": round(100.0 * tp_raw_30 / max(1, total_raw_preds), 2),
+            "recall_pct": rec_raw_30,
+            "precision_pct": prec_raw_30,
+            "f1_pct": _f1(rec_raw_30, prec_raw_30),
             "mean_iou": round(float(np.mean(ious_raw_30)), 3) if ious_raw_30 else 0.0,
             "cls_acc_on_matched_pct": None,
             "avg_time_ms": round(float(np.mean(loc_times_ms)), 2),
         },
         {
-            "stage": f"End-to-End HSV + MobileNetV2 (conf >= {int(cam_conf_thresh*100)}%, IoU >= 0.50)",
+            "stage": f"End-to-End YOLO + MobileNetV2 (conf >= {int(cam_conf_thresh*100)}%, IoU >= 0.50)",
             "num_images": n_imgs,
             "total_gt": total_gt_all,
             "total_predicted_boxes": total_e2e_preds,
             "matched_tp": tp_e2e_50,
-            "recall_pct": round(100.0 * tp_e2e_50 / max(1, total_gt_all), 2),
-            "precision_pct": round(100.0 * tp_e2e_50 / max(1, total_e2e_preds), 2),
+            "recall_pct": rec_e2e_50,
+            "precision_pct": prec_e2e_50,
+            "f1_pct": _f1(rec_e2e_50, prec_e2e_50),
             "mean_iou": round(float(np.mean(ious_raw_50)), 3) if ious_raw_50 else 0.0,
             "cls_acc_on_matched_pct": round(100.0 * e2e_correct_cls_50 / max(1, tp_e2e_50), 2),
             "avg_time_ms": round(float(np.mean(e2e_times_ms)), 2),
         },
         {
-            "stage": f"End-to-End HSV + MobileNetV2 (conf >= {int(cam_conf_thresh*100)}%, IoU >= 0.30)",
+            "stage": f"End-to-End YOLO + MobileNetV2 (conf >= {int(cam_conf_thresh*100)}%, IoU >= 0.30)",
             "num_images": n_imgs,
             "total_gt": total_gt_all,
             "total_predicted_boxes": total_e2e_preds,
             "matched_tp": tp_e2e_30,
-            "recall_pct": round(100.0 * tp_e2e_30 / max(1, total_gt_all), 2),
-            "precision_pct": round(100.0 * tp_e2e_30 / max(1, total_e2e_preds), 2),
+            "recall_pct": rec_e2e_30,
+            "precision_pct": prec_e2e_30,
+            "f1_pct": _f1(rec_e2e_30, prec_e2e_30),
             "mean_iou": round(float(np.mean(ious_raw_30)), 3) if ious_raw_30 else 0.0,
             "cls_acc_on_matched_pct": round(100.0 * e2e_correct_cls_30 / max(1, tp_e2e_30), 2),
             "avg_time_ms": round(float(np.mean(e2e_times_ms)), 2),
@@ -356,20 +346,19 @@ def evaluate_hsv_localizer_on_test(
     tables_dir.mkdir(parents=True, exist_ok=True)
     df_out.to_csv(tables_dir / "table_7_1_localizer_iou_eval.csv", index=False, encoding="utf-8-sig")
 
-    # Vẽ Hình 7.1 minh họa 3 ảnh đường phố rõ nét nhất
     showcase_candidates.sort(key=lambda x: x["score_sort"], reverse=True)
-    _plot_hsv_localizer_showcase(
+    _plot_yolo_localizer_showcase(
         showcase_candidates[:3],
-        save_path=figures_dir / "fig_7_1_hsv_localizer_steps.png",
+        save_path=figures_dir / "fig_7_1_yolo_localizer_steps.png",
     )
 
-    print("\n" + "=" * 78)
-    print(f"KẾT QUẢ ĐÁNH GIÁ ĐỊNH VỊ (IoU) TRÊN {n_imgs} ẢNH ĐƯỜNG PHỐ TẬP {split_name.upper()}")
-    print("=" * 78)
+    print("\n" + "=" * 82)
+    print(f"KẾT QUẢ ĐÁNH GIÁ ĐỊNH VỊ YOLO (IoU) TRÊN {n_imgs} ẢNH ĐƯỜNG PHỐ TẬP {split_name.upper()}")
+    print("=" * 82)
     print(df_out.to_string(index=False))
-    print("=" * 78)
+    print("=" * 82)
     return df_out
 
 
 if __name__ == "__main__":
-    evaluate_hsv_localizer_on_test()
+    evaluate_yolo_localizer_on_test()

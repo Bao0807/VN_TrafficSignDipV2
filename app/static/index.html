@@ -110,11 +110,11 @@
               <button type="button" class="seg-btn active" data-loc="full_image" aria-checked="true">
                 Biển đã cắt
               </button>
-              <button type="button" class="seg-btn" data-loc="hsv_contour" aria-checked="false">
+              <button type="button" class="seg-btn" data-loc="yolo" aria-checked="false">
                 Ảnh đường phố
               </button>
             </div>
-            <button type="button" class="help-dot" data-help-tab="glossary" data-tip="Biển đã cắt: nhận dạng trực tiếp 1 biển báo (xem Grad-CAM & 5 bước tiền xử lý). Ảnh đường phố: tự tìm nhiều biển bằng lọc màu HSV + Morphology + Contour." aria-label="Giải thích chế độ định vị">?</button>
+            <button type="button" class="help-dot" data-help-tab="glossary" data-tip="Biển đã cắt: nhận dạng trực tiếp 1 biển báo (xem Grad-CAM & 5 bước tiền xử lý). Ảnh đường phố: tự tìm nhiều biển báo bằng bộ định vị YOLOv8n (1 lớp) rồi phân loại 52 lớp." aria-label="Giải thích chế độ định vị">?</button>
           </div>
 
           <!-- Vùng kéo thả / chọn ảnh -->
@@ -315,16 +315,15 @@
             </div>
           </div>
 
-          <!-- Khối kết quả B: Chế độ Ảnh đường phố (`hsv_contour`) -->
+          <!-- Khối kết quả B: Chế độ Ảnh đường phố (`yolo`) -->
           <div id="streetResultContainer" class="result-stack hidden">
             <div class="panel">
               <div class="panel-head wrap-head">
                 <div class="title-with-help">
-                  <h3>Định vị biển báo đường phố (HSV + Contour)</h3>
-                  <button type="button" class="help-dot" data-help-tab="glossary" data-tip="Tách 3 mặt nạ màu chuẩn QCVN 41 (Đỏ / Xanh lam / Vàng), lọc nhiễu hình thái học, lấy Contour hình học rồi phân loại từng vùng qua CNN/SVM." aria-label="Giải thích bộ định vị HSV">?</button>
+                  <h3>Định vị biển báo đường phố (YOLOv8n)</h3>
+                  <button type="button" class="help-dot" data-help-tab="glossary" data-tip="YOLOv8n (1 lớp traffic_sign, chạy ONNX trên CPU) cắt chính xác khung biển báo + nới biên 12%, sau đó từng vùng đi qua tiền xử lý và M1/M2/M3 phân loại 52 lớp." aria-label="Giải thích bộ định vị YOLO">?</button>
                 </div>
                 <div class="inline-actions">
-                  <button type="button" class="btn-outline-sm" id="toggleStreetMaskBtn">Xem mặt nạ HSV</button>
                   <span class="model-tag mono" id="streetModelTag"></span>
                 </div>
               </div>
@@ -335,11 +334,11 @@
                   <strong class="kpi-val mono" id="streetCountVal">—</strong>
                 </div>
                 <div class="kpi-item">
-                  <span class="kpi-label">Ứng viên HSV</span>
+                  <span class="kpi-label">Khung YOLO</span>
                   <strong class="kpi-val mono" id="streetRawVal">—</strong>
                 </div>
                 <div class="kpi-item">
-                  <span class="kpi-label">Định vị HSV</span>
+                  <span class="kpi-label">Định vị YOLO</span>
                   <strong class="kpi-val mono" id="streetLocMs">—</strong>
                 </div>
                 <div class="kpi-item">
@@ -349,8 +348,7 @@
               </div>
 
               <div class="street-stage-wrap">
-                <img id="streetResultImg" alt="Ảnh đường phố đã định vị biển báo" class="street-main-img cursor-pointer" />
-                <img id="streetMaskImg" alt="Mặt nạ 3 màu HSV (Đỏ / Xanh / Vàng)" class="street-main-img cursor-pointer hidden" />
+                <img id="streetResultImg" alt="Ảnh đường phố đã định vị biển báo bằng YOLOv8n" class="street-main-img cursor-pointer" />
               </div>
             </div>
 
@@ -427,7 +425,7 @@
       <div class="camera-topbar panel">
         <div class="title-with-help">
           <h2>Camera hành trình giả lập</h2>
-          <button type="button" class="help-dot" data-help-tab="how" data-tip="Chạy cùng một hàm TrafficSignPipeline.process_frame() với HSVContourLocalizer + MobileNetV2 + Temporal Tracking (lọc nhiễu đa khung hình)." aria-label="Cách hoạt động Camera giả lập">?</button>
+          <button type="button" class="help-dot" data-help-tab="how" data-tip="Chạy cùng một hàm TrafficSignPipeline.process_frame() với YoloLocalizer (YOLOv8n 1 lớp ONNX) + MobileNetV2 + Temporal Tracking." aria-label="Cách hoạt động Camera giả lập">?</button>
         </div>
 
         <div class="sub-tabs" id="camSourceTabs" role="tablist" aria-label="Chọn nguồn camera">
@@ -475,15 +473,6 @@
               <span class="live-dot"></span>
               <span id="camLiveBadgeText">LIVE</span>
             </span>
-          </div>
-
-          <!-- Mặt nạ 3 màu HSV trực tiếp (hiện khi người dùng bật) -->
-          <div class="cam-mask-wrap hidden" id="camMaskWrap">
-            <div class="cam-mask-head">
-              <span>Mặt nạ 3 màu HSV (Đỏ • Xanh lam • Vàng) sau Morphology</span>
-              <span class="hint-text">Bấm để phóng to</span>
-            </div>
-            <img id="camMaskImg" alt="Mặt nạ màu HSV trực tiếp" class="cursor-pointer" />
           </div>
 
           <!-- Thanh điều khiển nguồn 1: Giả lập Test -->
@@ -547,7 +536,7 @@
                 <strong class="kpi-val mono" id="camKpiDet">0</strong>
               </div>
               <div class="kpi-item">
-                <span class="kpi-label">Ứng viên</span>
+                <span class="kpi-label">Khung YOLO</span>
                 <strong class="kpi-val mono" id="camKpiRaw">0</strong>
               </div>
             </div>
@@ -569,8 +558,8 @@
             <div class="block controls-box">
               <div class="slider-row" style="margin-bottom:10px">
                 <label for="camThreshold">Ngưỡng tin cậy</label>
-                <input type="range" id="camThreshold" min="0.50" max="0.95" step="0.05" value="0.80" />
-                <output id="camThresholdVal" class="mono">80%</output>
+                <input type="range" id="camThreshold" min="0.40" max="0.95" step="0.05" value="0.65" />
+                <output id="camThresholdVal" class="mono">65%</output>
               </div>
 
               <div class="toggles-row" style="margin-bottom:0">
@@ -579,13 +568,7 @@
                   <span class="toggle-track"></span>
                   <span>Tracking ≥2 khung</span>
                 </label>
-                <button type="button" class="help-dot" data-help-tab="glossary" data-tip="Temporal Tracking theo IoU: biển báo phải xuất hiện ổn định từ 2 khung liên tiếp trở lên mới xác nhận, giúp triệt báo giả nhấp nháy." aria-label="Giải thích Tracking">?</button>
-
-                <label class="toggle-chip">
-                  <input type="checkbox" id="camOptMask" />
-                  <span class="toggle-track"></span>
-                  <span>Mặt nạ HSV</span>
-                </label>
+                <button type="button" class="help-dot" data-help-tab="glossary" data-tip="Temporal Tracking theo IoU: biển báo phải xuất hiện ổn định từ 2 khung liên tiếp trở lên mới xác nhận và làm mượt khung hình." aria-label="Giải thích Tracking">?</button>
 
                 <label class="toggle-chip" id="camOptGtWrap">
                   <input type="checkbox" id="camOptGt" checked />
@@ -675,7 +658,7 @@
               <span class="mono step-num">1</span>
               <div>
                 <strong>Chọn chế độ: Biển đã cắt hoặc Ảnh đường phố</strong>
-                <p><b>Biển đã cắt:</b> dùng cho ảnh cận cảnh 1 biển báo (xem 5 bước tiền xử lý và bản đồ nhiệt Grad-CAM). <b>Ảnh đường phố:</b> tự định vị nhiều biển báo trên ảnh rộng bằng bộ lọc màu <code>HSV + Contour</code> rồi cắt từng vùng đưa vào phân loại.</p>
+                <p><b>Biển đã cắt:</b> dùng cho ảnh cận cảnh 1 biển báo (xem 5 bước tiền xử lý và bản đồ nhiệt Grad-CAM). <b>Ảnh đường phố:</b> tự định vị nhiều biển báo trên ảnh rộng bằng bộ định vị <code>YOLOv8n</code> (1 lớp) rồi cắt từng vùng đưa vào phân loại 52 lớp.</p>
               </div>
             </div>
             <div class="help-step">
@@ -746,8 +729,8 @@
               </div>
             </div>
             <div class="g-item">
-              <strong>Ngưỡng tin cậy (60% / 80%)</strong>
-              <p>Chế độ biển cắt dùng <code>60%</code> để cảnh báo <b>"Không chắc chắn"</b>. Chế độ đường phố &amp; camera dùng <code>80%</code> để lọc bớt ứng viên nền giả (đèn xe, biển hiệu quảng cáo).</p>
+              <strong>Ngưỡng tin cậy (60% / 65%)</strong>
+              <p>Chế độ biển cắt dùng <code>60%</code> để cảnh báo <b>"Không chắc chắn"</b>. Chế độ đường phố &amp; camera dùng <code>65%</code> kết hợp định vị <code>YOLOv8n</code> để lọc các khung quá mờ.</p>
             </div>
             <div class="g-item">
               <strong>ms &amp; FPS</strong>
@@ -784,8 +767,8 @@
               <p>Mạng CNN nhẹ (~22,6 MB), đạt độ chính xác cao nhất (98,65%) và chạy 65,9 FPS trên CPU — mô hình mặc định cho Camera giả lập.</p>
             </div>
             <div class="g-item">
-              <strong>HSVContourLocalizer</strong>
-              <p>Bộ định vị thuần xử lý ảnh (không dùng YOLO): tách 3 mặt nạ màu <b>Đỏ / Xanh lam / Vàng</b> trong hệ màu HSV → Morphology (Opening/Closing) → lọc Contour hình học → nới biên +12% &amp; NMS.</p>
+              <strong>YoloLocalizer (YOLOv8n 1 lớp)</strong>
+              <p>Bộ định vị học sâu chuẩn <b>YOLOv8n</b> fine-tune 1 lớp <code>traffic_sign</code> (chạy tệp ONNX nhẹ qua OpenCV DNN): nhận ảnh đường phố <code>640×640</code> (letterbox) → NMS → nới biên +12% cắt chuẩn từng biển báo rồi chuyển vào M1/M2/M3 phân loại 52 lớp.</p>
             </div>
             <div class="g-item">
               <strong>Temporal Tracking (≥2 khung)</strong>

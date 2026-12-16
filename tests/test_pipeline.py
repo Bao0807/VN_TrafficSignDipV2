@@ -70,6 +70,8 @@ def test_create_localizer_via_config() -> None:
     loc = create_localizer(cfg, "full_image")
     assert isinstance(loc, FullImageLocalizer)
     with pytest.raises(ValueError):
+        create_localizer(cfg, "hsv_contour")
+    with pytest.raises(ValueError):
         create_localizer(cfg, "unknown_localizer")
 
 

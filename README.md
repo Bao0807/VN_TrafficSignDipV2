@@ -5,9 +5,9 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-REST%20%2B%20MJPEG-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8?logo=opencv&logoColor=white)](https://opencv.org/)
 [![QCVN 41:2019](https://img.shields.io/badge/QCVN%2041%3A2019-52%20Classes-1E40AF)](#-kết-quả-thực-nghiệm)
-[![Tests](https://img.shields.io/badge/pytest-42%20passed-16A34A)](#-kiểm-thử-tự-động)
+[![Tests](https://img.shields.io/badge/pytest-43%20passed-16A34A)](#-kiểm-thử-tự-động)
 
-Hệ thống nhận dạng **52 loại biển báo giao thông đường bộ Việt Nam** theo Quy chuẩn **QCVN 41:2019/BGTVT** (4 nhóm: *Cấm, Nguy hiểm, Hiệu lệnh, Chỉ dẫn*), tích hợp đầy đủ từ tiền xử lý ảnh, đối chiếu phương pháp truyền thống (**HOG + SVM**) với học sâu (**ResNet50**, **MobileNetV2** — 100% mô hình chuẩn từ thư viện chính thức), đánh giá **Robustness / Ablation / Grad-CAM**, đến phần mở rộng **định vị biển báo đường phố thuần xử lý ảnh (`HSV + Morphology + Contour`)** và **Web App FastAPI + Camera hành trình giả lập** chạy **100% OFFLINE trên CPU**.
+Hệ thống nhận dạng **52 loại biển báo giao thông đường bộ Việt Nam** theo Quy chuẩn **QCVN 41:2019/BGTVT** (4 nhóm: *Cấm, Nguy hiểm, Hiệu lệnh, Chỉ dẫn*), tích hợp đầy đủ từ tiền xử lý ảnh, đối chiếu phương pháp truyền thống (**HOG + SVM**) với học sâu (**ResNet50**, **MobileNetV2** — 100% mô hình chuẩn từ thư viện chính thức), đánh giá **Robustness / Ablation / Grad-CAM**, đến phần **định vị biển báo đường phố bằng `YOLOv8n` (1 lớp `traffic_sign`, chạy ONNX nhẹ trên OpenCV DNN)** và **Web App FastAPI + Camera hành trình giả lập** chạy **100% OFFLINE trên CPU**.
 
 ---
 
@@ -33,7 +33,7 @@ Hệ thống nhận dạng **52 loại biển báo giao thông đường bộ Vi
 - **Giải thích mô hình & trực quan hóa đầy đủ:** Hiển thị 5 bước tiền xử lý trung gian (`Ảnh gốc → Bilateral → CLAHE (LAB-L) → Resize → Chuẩn hóa`), bản đồ nhiệt **Grad-CAM** (tính trên pre-softmax logits chống bão hòa), đánh giá **5 điều kiện Robustness** và **Ablation Study**.
 - **2 chế độ nhận dạng + Camera hành trình giả lập (3 nguồn):**
   - **Biển đã cắt (`FullImageLocalizer`):** kéo thả ảnh, chụp Webcam hoặc thử nhanh **đủ 52/52 loại biển mẫu** kèm lọc theo 4 nhóm & tìm kiếm không dấu.
-  - **Ảnh đường phố (`HSVContourLocalizer`):** tự tách 3 mặt nạ màu Đỏ / Xanh lam / Vàng trong HSV → Morphology → lọc Contour hình học → NMS và vẽ nhãn tiếng Việt có dấu (Pillow).
+  - **Ảnh đường phố (`YoloLocalizer`):** dùng **`YOLOv8n` (1 lớp `traffic_sign`, chạy tệp `.onnx` qua OpenCV DNN — không cần cài PyTorch)** cắt chính xác từng khung biển báo + nới biên `+12%`, sau đó chuyển vào M1/M2/M3 phân loại 52 lớp và vẽ nhãn tiếng Việt có dấu (Pillow).
   - **Camera giả lập:** chạy trên **chuỗi 40 khung đường phố tập Test** (đối chiếu khung GT & tính Mean IoU trực tiếp), **tải Video `.mp4/.avi/.mov`** (stream MJPEG) hoặc **Webcam trực tiếp**, tích hợp **`TemporalTracker` (IoU ≥ 0,30, ≥ 2 khung)** chống báo giả nhấp nháy.
 - **Web App tách bạch chuẩn Production:** Backend **FastAPI** + Frontend **HTML/CSS/JS thuần 100% Offline** (tích hợp trợ giúp ngữ cảnh `?` & Swagger API `/docs`).
 
@@ -47,7 +47,7 @@ Toàn bộ luồng suy luận (ảnh tĩnh, ảnh đường phố, video, webcam
 flowchart LR
     A["Đầu vào BGR<br/>(Upload / 52 mẫu / Video / Webcam)"] --> B{"BaseLocalizer"}
     B -->|"Biển đã cắt"| B1["FullImageLocalizer"]
-    B -->|"Ảnh đường phố / Camera"| B2["HSVContourLocalizer<br/>(HSV 3 màu + Morphology + Contour + NMS)"]
+    B -->|"Ảnh đường phố / Camera"| B2["YoloLocalizer<br/>(YOLOv8n ONNX 1 lớp + NMS + pad 12%)"]
     B1 --> C["Preprocessor<br/>Bilateral → CLAHE (LAB-L) → Resize → Normalize"]
     B2 --> C
     C --> D{"BaseClassifier"}
@@ -81,13 +81,15 @@ flowchart LR
 | **M2 ResNet50 — Cải tiến đầy đủ (2GĐ)** | **98,57%** | `0,00%` | **96,79%** | **98,53%** |
 | M2 ResNet50 — Mặc định gốc (Baseline) | 97,85% | `-0,72%` | 93,58% | 97,75% |
 
-### 3. Đánh giá định vị biển báo đường phố thuần xử lý ảnh (`HSVContourLocalizer` — 478 ảnh Test gốc)
+### 3. Đánh giá định vị biển báo đường phố (`YoloLocalizer` — 478 ảnh Test gốc, CPU Windows)
 
-| Cấp độ đánh giá (1.263 GT tổng / 770 GT `≥ 28 px`) | Khớp TP | Recall | Precision | Mean IoU | Acc phân loại (biển khớp) | CPU (ms/ảnh) |
-|---|---:|---:|---:|---:|---:|---:|
-| `HSVContourLocalizer` thuần (`IoU ≥ 0,50`, mọi biển) | 403 | 31,91% | 7,91% | **0,680** | — | **9,21 ms** (~108,6 FPS) |
-| `HSVContourLocalizer` thuần (`IoU ≥ 0,50`, biển `≥ 28 px`) | 337 | **43,77%** | 6,62% | **0,680** | — | **9,21 ms** |
-| Đầu cuối `HSV + MobileNetV2` (`conf ≥ 80%`, `IoU ≥ 0,50`) | 385 | 30,48% | **15,46%** | **0,680** | **96,62%** | 210,77 ms |
+| Cấp độ đánh giá (1.263 GT tổng / 770 GT `≥ 28 px`) | Khớp TP | Recall | Precision | F1 | Mean IoU* | Acc phân loại (52 lớp) | CPU (ms/ảnh) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `YoloLocalizer` thuần (`IoU ≥ 0,50`, mọi biển) | 1.167 | **92,40%** | **93,66%** | **93,03%** | 0,652 | — | **25,00 ms** (~40,0 FPS) |
+| `YoloLocalizer` thuần (`IoU ≥ 0,50`, biển `≥ 28 px`) | 761 | **98,83%** | 61,08% | 75,50% | 0,652 | — | **25,00 ms** |
+| **Đầu cuối `YOLO + MobileNetV2`** (`conf ≥ 65%`, `IoU ≥ 0,50`) | 1.158 | **91,69%** | **94,15%** | **92,90%** | 0,652 | **99,14%** | **75,99 ms** (~13,2 FPS) |
+
+*\*Chú thích: `YoloLocalizer` chủ động nới biên `+12%` mỗi chiều so với khung YOLO gốc để khớp quy trình cắt dữ liệu huấn luyện M1/M2/M3 (về mặt hình học, `IoU` tối đa của hộp nới `+12%` với khung gốc khít là `1 / 1,24² ≈ 0,650`). Nhờ nới biên này, M3 MobileNetV2 đạt **99,14%** độ chính xác phân loại 52 lớp trên 1.158 biển tự cắt ngoài đường phố. Trên chuẩn `model.val(split="test")` của Ultralytics (không nới biên), `YOLOv8n` đạt **mAP@0.50 = 98,06%**, **mAP@50:95 = 77,02%**, Precision **95,73%**, Recall **96,82%**.*
 
 ### 4. Minh họa kết quả trực quan
 
@@ -102,9 +104,9 @@ flowchart LR
 <p align="center"><em>Hình 5.8: Bản đồ nhiệt Grad-CAM chứng minh ResNet50 và MobileNetV2 tập trung đúng vùng ký hiệu biển báo.</em></p>
 
 <p align="center">
-  <img src="reports/figures/fig_7_1_hsv_localizer_steps.png" alt="Định vị HSVContourLocalizer trên ảnh đường phố" width="95%" />
+  <img src="reports/figures/fig_7_1_yolo_localizer_steps.png" alt="Định vị YOLOv8n + MobileNetV2 trên ảnh đường phố" width="95%" />
 </p>
-<p align="center"><em>Hình 7.1: Chuỗi định vị thuần xử lý ảnh <code>HSVContourLocalizer + MobileNetV2</code> trên ảnh đường phố tập Test gốc.</em></p>
+<p align="center"><em>Hình 7.1: Định vị &amp; phân loại đầu cuối <code>YoloLocalizer (YOLOv8n ONNX) + MobileNetV2</code> trên ảnh đường phố tập Test gốc (0 báo giả đèn xe/biển quảng cáo).</em></p>
 
 ---
 
@@ -129,9 +131,10 @@ pip install -r requirements-app.txt
 
 ### Bước 2: Đặt các tệp trọng số cần thiết vào `weights/`
 
-- `weights/mobilenetv2_best.keras` *(22,6 MB — mô hình mặc định khuyến nghị)*
+- `weights/mobilenetv2_best.keras` *(22,6 MB — mô hình phân loại mặc định khuyến nghị)*
 - `weights/resnet50_best.keras` *(201,9 MB)*
 - `weights/hog_svm.joblib` *(42,9 MB)*
+- `weights/yolo_sign_localizer.onnx` *(~12 MB — bộ định vị YOLOv8n 1 lớp cho Ảnh đường phố & Camera giả lập)*
 
 ### Bước 3: Khởi chạy Web App FastAPI (OFFLINE)
 
@@ -152,7 +155,7 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 |---|---|---|
 | `GET` | `/api/health` | Kiểm tra trạng thái hệ thống, danh sách mô hình & cấu hình mặc định |
 | `GET` | `/api/samples` | Lấy danh sách đủ **52 ảnh mẫu đại diện** (00–51) offline từ tập Test |
-| `POST` | `/api/predict` | Nhận dạng 1 ảnh ở chế độ `localizer="full_image"` (5 bước tiền xử lý + Grad-CAM) hoặc `localizer="hsv_contour"` (ảnh đường phố nhiều biển) |
+| `POST` | `/api/predict` | Nhận dạng 1 ảnh ở chế độ `localizer="full_image"` (5 bước tiền xử lý + Grad-CAM) hoặc `localizer="yolo"` (ảnh đường phố nhiều biển) |
 | `POST` | `/api/compare` | Chạy song song cùng 1 ảnh qua cả 3 mô hình M1, M2, M3 |
 | `GET` | `/api/camera/sim-frames` | Danh sách 40 khung hình đường phố nối tiếp từ tập Test (kèm GT) |
 | `POST` | `/api/camera/frame` | Xử lý 1 khung hình Camera (Giả lập Test / Webcam live) kèm `TemporalTracker` |
@@ -169,7 +172,8 @@ Các notebook trong [`notebooks/`](notebooks/) chỉ gọi hàm dùng chung tron
 1. **EDA & chuẩn bị dữ liệu (có thể chạy trên máy hoặc Colab):** [`01_eda.ipynb`](notebooks/01_eda.ipynb) → [`02_prepare_data.ipynb`](notebooks/02_prepare_data.ipynb)
 2. **Huấn luyện M1 (`HOG + SVM`) trên CPU:** [`03_train_hog_svm.ipynb`](notebooks/03_train_hog_svm.ipynb) hoặc `python -m src.training.train_svm`
 3. **Huấn luyện M2 (`ResNet50`) & M3 (`MobileNetV2` + Ablation) trên Colab T4 GPU:** [`04_train_resnet50.ipynb`](notebooks/04_train_resnet50.ipynb) → [`05_train_mobilenetv2.ipynb`](notebooks/05_train_mobilenetv2.ipynb)
-4. **Đánh giá Robustness, Ablation, Grad-CAM & IoU định vị:** [`06_evaluate_robustness_ablation.ipynb`](notebooks/06_evaluate_robustness_ablation.ipynb), sau đó trên Windows CPU chạy:
+4. **Huấn luyện bộ định vị `YoloLocalizer` (`YOLOv8n` 1 lớp ONNX, ~5–8 phút T4 GPU):** [`07_train_yolo_localizer.ipynb`](notebooks/07_train_yolo_localizer.ipynb) → tải `yolo_sign_localizer.onnx` về `weights/`
+5. **Đánh giá Robustness, Ablation, Grad-CAM & IoU định vị:** [`06_evaluate_robustness_ablation.ipynb`](notebooks/06_evaluate_robustness_ablation.ipynb), sau đó trên Windows CPU chạy:
    ```powershell
    python -m src.evaluation.benchmark_cpu
    python -m src.evaluation.evaluate_localizer
@@ -181,15 +185,15 @@ Các notebook trong [`notebooks/`](notebooks/) chỉ gọi hàm dùng chung tron
 
 Không cần sửa bất kỳ dòng nào trong [`src/preprocessing.py`](src/preprocessing.py) hay các mô hình cũ:
 
-### Ví dụ A: Thêm bộ định vị mới (ví dụ `YoloLocalizer`)
-1. Tạo tệp `src/localizers/yolo_localizer.py` kế thừa `BaseLocalizer` và cài hàm `locate(img) -> list[BBox]`.
+### Ví dụ A: Thêm bộ định vị mới (ví dụ `SsdLocalizer`)
+1. Tạo tệp `src/localizers/ssd_localizer.py` kế thừa `BaseLocalizer` và cài hàm `locate(img) -> list[BBox]`.
 2. Thêm đúng 2 dòng `elif` trong `create_localizer()` của [`src/pipeline.py`](src/pipeline.py):
    ```python
-   elif name == "yolo":
-       from src.localizers.yolo_localizer import YoloLocalizer
-       return YoloLocalizer(config.get("localizers", {}).get("yolo", {}))
+   elif name == "ssd":
+       from src.localizers.ssd_localizer import SsdLocalizer
+       return SsdLocalizer(config.get("localizers", {}).get("ssd", {}))
    ```
-3. Khai báo tham số dưới `localizers.yolo` trong [`configs/config.yaml`](configs/config.yaml).
+3. Khai báo tham số dưới `localizers.ssd` trong [`configs/config.yaml`](configs/config.yaml).
 
 ### Ví dụ B: Thêm bộ phân loại mới (ví dụ `EfficientNetB0Classifier`)
 1. Tạo tệp `src/classifiers/efficientnet.py` kế thừa `BaseClassifier` và cài hàm `predict(img) -> Prediction`.
@@ -203,31 +207,31 @@ Không cần sửa bất kỳ dòng nào trong [`src/preprocessing.py`](src/prep
 ```text
 VietnameseTrafficSign/
 ├── configs/
-│   ├── config.yaml            # Quản lý tập trung mọi tham số (tiền xử lý, HSV, camera, mô hình)
+│   ├── config.yaml            # Quản lý tập trung mọi tham số (tiền xử lý, YOLO, camera, mô hình)
 │   └── classes.json           # Ánh xạ 52 lớp -> tên tiếng Việt -> mã & 4 nhóm QCVN 41:2019
 ├── data/
 │   ├── raw/                   # 3.216 ảnh đường phố + nhãn YOLO gốc (gitignored; giữ lại đo IoU)
 │   ├── processed/             # 8.293 ảnh crop PNG chia Train/Val/Test theo ảnh gốc (gitignored)
 │   └── samples/               # Đủ 52 ảnh mẫu đại diện (00..51) + samples_manifest.json (kèm theo repo)
-├── notebooks/                 # 01_eda .. 06_evaluate_robustness_ablation (chạy trên Colab)
+├── notebooks/                 # 01_eda .. 07_train_yolo_localizer (chạy trên Colab)
 ├── src/
 │   ├── pipeline.py            # Đầu mối duy nhất: Input -> Localizer -> Preprocessor -> Classifier -> Result
 │   ├── preprocessing.py       # Bilateral/Gaussian/Median, CLAHE (LAB-L), Resize, Normalize + ảnh trung gian
 │   ├── camera.py              # Động cơ Camera giả lập: TemporalTracker (IoU) + vẽ nhãn tiếng Việt Pillow
 │   ├── utils.py               # Nạp config/classes, cố định seed, đọc/ghi ảnh đường dẫn Unicode
 │   ├── data/                  # eda.py, prepare_dataset.py, augment.py (cấm horizontal flip)
-│   ├── localizers/            # full_image.py, hsv_contour.py (HSV 3 màu + Morphology + Contour + NMS)
+│   ├── localizers/            # full_image.py, yolo_localizer.py (YOLOv8n ONNX), geometry.py (IoU/NMS)
 │   ├── classifiers/           # hog_svm.py, resnet50.py, mobilenetv2.py
 │   ├── training/              # train_svm.py, train_keras.py (fine-tune 2GĐ + auto-resume)
 │   └── evaluation/            # evaluate.py, evaluate_localizer.py, robustness.py, ablation.py, gradcam.py, benchmark_cpu.py
 ├── app/
 │   ├── main.py                # Backend FastAPI (REST API + MJPEG Stream + Swagger /docs)
 │   └── static/                # Frontend thuần 100% offline (index.html, styles.css, app.js)
-├── weights/                   # Trọng số .keras/.joblib (gitignored) + *_history.json
+├── weights/                   # Trọng số .keras/.joblib/.onnx (gitignored) + *_history.json
 ├── reports/
 │   ├── figures/               # Toàn bộ biểu đồ PNG độ phân giải cao (Chương 2, 3, 5, 7)
 │   └── tables/                # Toàn bộ bảng thống kê & báo cáo phân lớp CSV/JSON
-├── tests/                     # 42 bài kiểm thử đơn vị & tích hợp với pytest
+├── tests/                     # 43 bài kiểm thử đơn vị & tích hợp với pytest
 ├── requirements-app.txt       # Thư viện chạy Web App Demo & kiểm thử (Windows CPU)
 ├── requirements-train.txt     # Thư viện huấn luyện trên Google Colab (GPU)
 └── README.md
@@ -237,7 +241,7 @@ VietnameseTrafficSign/
 
 ## Kiểm thử tự động
 
-Chạy toàn bộ 42 bài kiểm thử (pipeline, tiền xử lý, augmentation, EDA, chia tập không rò rỉ, HOG+SVM, ResNet50/MobileNetV2, Grad-CAM, Robustness, HSVContourLocalizer, TemporalTracker và toàn bộ API FastAPI + MJPEG):
+Chạy toàn bộ 43 bài kiểm thử (pipeline, tiền xử lý, augmentation, EDA, chia tập không rò rỉ, HOG+SVM, ResNet50/MobileNetV2, Grad-CAM, Robustness, YoloLocalizer, TemporalTracker và toàn bộ API FastAPI + MJPEG):
 
 ```powershell
 pytest -v
@@ -255,3 +259,4 @@ pytest -v
 6. M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, and L.-C. Chen, "MobileNetV2: Inverted residuals and linear bottlenecks," in *Proc. IEEE/CVF CVPR*, 2018, pp. 4510–4520.
 7. K. Zuiderveld, "Contrast limited adaptive histogram equalization," in *Graphics Gems IV*, 1994, pp. 474–485.
 8. R. R. Selvaraju et al., "Grad-CAM: Visual explanations from deep networks via gradient-based localization," in *Proc. IEEE ICCV*, 2017, pp. 618–626.
+9. G. Jocher, A. Chaurasia, and J. Qiu, "Ultralytics YOLOv8," 2023. [Online]. Available: https://github.com/ultralytics/ultralytics

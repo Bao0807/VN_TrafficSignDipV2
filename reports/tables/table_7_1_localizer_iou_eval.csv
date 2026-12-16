@@ -1,6 +1,6 @@
-﻿stage,num_images,total_gt,total_predicted_boxes,matched_tp,recall_pct,precision_pct,mean_iou,cls_acc_on_matched_pct,avg_time_ms
-"HSVContourLocalizer thuần (IoU >= 0.50, mọi biển)",478,1263,5092,403,31.91,7.91,0.68,,9.21
-"HSVContourLocalizer thuần (IoU >= 0.50, biển >= 28 px)",478,770,5092,337,43.77,6.62,0.68,,9.21
-"HSVContourLocalizer thuần (IoU >= 0.30, mọi biển)",478,1263,5092,501,39.67,9.84,0.624,,9.21
-"End-to-End HSV + MobileNetV2 (conf >= 80%, IoU >= 0.50)",478,1263,2491,385,30.48,15.46,0.68,96.62,210.77
-"End-to-End HSV + MobileNetV2 (conf >= 80%, IoU >= 0.30)",478,1263,2491,470,37.21,18.87,0.624,94.89,210.77
+﻿stage,num_images,total_gt,total_predicted_boxes,matched_tp,recall_pct,precision_pct,f1_pct,mean_iou,cls_acc_on_matched_pct,avg_time_ms
+"YoloLocalizer thuần (IoU >= 0.50, mọi biển)",478,1263,1246,1167,92.4,93.66,93.03,0.652,,25.0
+"YoloLocalizer thuần (IoU >= 0.50, biển >= 28 px)",478,770,1246,761,98.83,61.08,75.5,0.652,,25.0
+"YoloLocalizer thuần (IoU >= 0.30, mọi biển)",478,1263,1246,1189,94.14,95.43,94.78,0.649,,25.0
+"End-to-End YOLO + MobileNetV2 (conf >= 65%, IoU >= 0.50)",478,1263,1230,1158,91.69,94.15,92.9,0.652,99.14,75.99
+"End-to-End YOLO + MobileNetV2 (conf >= 65%, IoU >= 0.30)",478,1263,1230,1180,93.43,95.93,94.66,0.649,99.15,75.99

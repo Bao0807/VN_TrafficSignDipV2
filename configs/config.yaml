@@ -39,7 +39,7 @@ dataset:
   min_bbox_size_px: 8
 
 pipeline:
-  # Bộ định vị: "full_image" (hiện tại); sau này mở rộng thêm "hsv_contour"
+  # Bộ định vị: "full_image" (biển cắt sẵn) hoặc "yolo" (định vị đường phố & camera bằng YOLOv8n 1 lớp)
   localizer: "full_image"
   # Mô hình phân loại mặc định: "hog_svm" | "resnet50" | "mobilenetv2"
   classifier: "mobilenetv2"
@@ -89,42 +89,24 @@ augmentation:
 
 localizers:
   full_image: {}
-  # Bộ định vị thuần xử lý ảnh: lọc 3 màu HSV (Đỏ/Xanh/Vàng) + Morphology + Contour + NMS
-  # Siêu tham số đã tinh chỉnh trên tập Val (494 ảnh, tuyệt đối không tinh chỉnh trên Test)
-  hsv_contour:
-    work_max_width: 1280
-    blur_ksize: 3
-    # Dải màu HSV (OpenCV: H trong [0, 179], S & V trong [0, 255])
-    red_low_1: [0, 55, 40]
-    red_high_1: [12, 255, 255]
-    red_low_2: [160, 55, 40]
-    red_high_2: [180, 255, 255]
-    blue_low: [95, 60, 40]
-    blue_high: [135, 255, 255]
-    yellow_low: [14, 65, 60]
-    yellow_high: [36, 255, 255]
-    # Hình thái học khử nhiễu & nối viền
-    morph_open_ksize: 3
-    morph_close_ksize: 5
-    # Lọc hình học trên ảnh làm việc (chiều rộng chuẩn hóa <= 1280 px)
-    min_box_side: 15
-    max_area_ratio: 0.35
-    aspect_ratio_range: [0.50, 1.85]
-    min_extent: 0.22
-    min_solidity: 0.38
-    # Bỏ qua dải mặt đường / nắp ca-pô sát đáy khung hình (tỷ lệ chiều cao từ đỉnh)
-    max_bottom_y_ratio: 0.90
-    padding_ratio: 0.12
+  # Bộ định vị học sâu YOLOv8n (1 lớp traffic_sign, chạy nhẹ bằng ONNX trên OpenCV DNN)
+  yolo:
+    weights_path: "weights/yolo_sign_localizer.onnx"
+    imgsz: 640
+    conf_threshold: 0.35
     nms_iou_threshold: 0.45
-    max_boxes: 12
+    min_box_side: 12
+    padding_ratio: 0.12
+    max_boxes: 15
 
 camera:
-  # Ngưỡng tin cậy cao hơn cho chế độ đường phố & camera để triệt báo giả (đèn xe, biển hiệu)
-  confidence_threshold: 0.80
+  # Ngưỡng tin cậy cho chế độ đường phố & camera (YOLO đã lọc nền sạch nên 65% giữ tốt cả biển nhỏ ở xa)
+  confidence_threshold: 0.65
   # Số khung hình liên tiếp cần khớp để xác nhận 1 biển báo trên luồng video (Temporal Smoothing)
   tracker_min_hits: 2
   tracker_iou_threshold: 0.30
   tracker_max_age: 3
+  default_localizer: "yolo"
   default_classifier: "mobilenetv2"
   max_video_fps: 12
 

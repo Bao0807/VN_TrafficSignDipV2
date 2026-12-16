@@ -1,0 +1,43 @@
+# =============================================================================
+# .dockerignore — Loại trừ file nặng, file tạm và tài liệu nội bộ khỏi Docker image
+# =============================================================================
+.git/
+.github/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Không đóng gói dataset thô & dữ liệu huấn luyện
+data/raw/
+data/processed/
+data/raw_archive/
+
+# Không đóng gói notebook, test, file nén, file PyTorch .pt không dùng lúc chạy app
+notebooks/
+tests/
+api/
+design-system/
+.agent/
+.gemini/
+.vscode/
+.idea/
+*.zip
+*.tar.gz
+*.mp4
+*.avi
+*.mov
+*.pt
+.env
+.env.*
+kaggle.json
+
+# Bảo mật: tuyệt đối không đóng gói tài liệu vấn đáp / biểu điểm / ghi chú nội bộ
+reports/van_dap.md
+reports/report_notes.md
+reports/rubric_checklist_va_tra_loi.md
+reports/*van_dap*.md
+reports/*rubric*.md
+reports/*notes*.md

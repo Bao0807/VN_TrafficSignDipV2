@@ -2,8 +2,8 @@
 Bộ định vị mặc định: coi toàn bộ ảnh đầu vào là một biển báo duy nhất.
 Phù hợp cho bài toán Recognition/Classification khi người dùng tải lên ảnh biển báo đã cắt sẵn.
 
-Sau này khi mở rộng phần camera xe máy/xe hơi giả lập, chỉ cần thêm file
-`src/localizers/hsv_contour.py` (kế thừa BaseLocalizer) mà KHÔNG sửa code tiền xử lý hay mô hình.
+Khi xử lý ảnh toàn cảnh đường phố hoặc luồng camera giả lập, hệ thống chuyển sang
+`src/localizers/yolo_localizer.py` (kế thừa BaseLocalizer) mà KHÔNG sửa code tiền xử lý hay mô hình.
 """
 
 from __future__ import annotations

@@ -92,8 +92,8 @@ class PipelineResult:
 class BaseLocalizer(ABC):
     """
     Lớp cơ sở cho bộ định vị biển báo trên ảnh.
-    - Hiện tại: FullImageLocalizer (coi cả ảnh đã crop là 1 biển báo).
-    - Mở rộng sau này: HSVContourLocalizer (lọc màu HSV + hình thái học + contour/Hough).
+    - `FullImageLocalizer`: coi cả ảnh đã cắt sẵn là 1 biển báo.
+    - `YoloLocalizer`: dùng YOLOv8n 1 lớp (`traffic_sign`) định vị nhiều biển trên ảnh đường phố & camera.
     """
 
     @abstractmethod
@@ -127,14 +127,14 @@ def create_localizer(config: dict[str, Any], localizer_name: str | None = None) 
         from src.localizers.full_image import FullImageLocalizer
 
         return FullImageLocalizer()
-    elif name == "hsv_contour":
-        from src.localizers.hsv_contour import HSVContourLocalizer
+    elif name == "yolo":
+        from src.localizers.yolo_localizer import YoloLocalizer
 
-        return HSVContourLocalizer(config.get("localizers", {}).get("hsv_contour", {}))
+        return YoloLocalizer(config.get("localizers", {}).get("yolo", {}))
     else:
         raise ValueError(
             f"Localizer '{name}' chưa được hỗ trợ. "
-            "Các giá trị hiện có: 'full_image', 'hsv_contour'."
+            "Các giá trị hiện có: 'full_image', 'yolo'."
         )
 
 

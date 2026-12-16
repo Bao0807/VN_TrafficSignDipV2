@@ -3,8 +3,8 @@
 
 Kiến trúc bám sát đầu mối duy nhất `TrafficSignPipeline.process_frame()` (`src/pipeline.py`):
   - KHÔNG sửa mã nguồn tiền xử lý (`src/preprocessing.py`) hay mô hình (`src/classifiers/*`).
-  - Ghép `HSVContourLocalizer` + `BaseClassifier` (mặc định M3 `MobileNetV2`) + lọc ngưỡng tin cậy cao
-    + bộ theo dõi đa khung hình theo IoU (`TemporalTracker`) để chống báo giả nhấp nháy trên video.
+  - Ghép `YoloLocalizer` (`YOLOv8n` 1 lớp `traffic_sign`, chạy ONNX nhẹ trên CPU) + `BaseClassifier`
+    (mặc định M3 `MobileNetV2`) + lọc ngưỡng tin cậy + bộ theo dõi đa khung hình theo IoU (`TemporalTracker`).
   - Vẽ khung màu theo 4 nhóm QCVN 41:2019 và nhãn tiếng Việt có dấu sắc nét bằng Pillow (`ImageDraw`).
 """
 
@@ -21,8 +21,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from src.data.eda import discover_image_label_pairs, parse_yolo_label_file
-from src.localizers.hsv_contour import HSVContourLocalizer, compute_iou
-from src.pipeline import BaseClassifier, BBox, Prediction, TrafficSignPipeline
+from src.localizers.geometry import compute_iou
+from src.pipeline import BaseClassifier, BaseLocalizer, BBox, Prediction, TrafficSignPipeline
 from src.utils import resolve_path
 
 # Bảng màu RGB cho 4 nhóm biển báo QCVN 41:2019/BGTVT
@@ -87,9 +87,8 @@ class TemporalTracker:
 
     Nguyên lý:
       - Biển báo thật xuất hiện ổn định ở vị trí gần kề trong >= `min_hits` khung liên tiếp
-        (mặc định 2 khung).
-      - Nhiễu nền tức thời (đèn xe lóe sáng, áo người đi đường) thường chỉ xuất hiện 1 khung rồi
-        biến mất -> bị loại sạch trước khi hiển thị cảnh báo lên màn hình camera.
+        (mặc định 2 khung) và được làm mượt tọa độ bằng trung bình trượt hàm mũ (EMA).
+      - Nhiễu thoáng qua chỉ xuất hiện 1 khung rồi biến mất -> bị loại sạch trên luồng video/webcam.
     """
 
     def __init__(
@@ -122,7 +121,6 @@ class TemporalTracker:
         for tr in self._tracks:
             tr.age += 1
 
-        # Ghép cặp tham lam giữa detection mới và track cũ theo IoU giảm dần
         pairs: list[tuple[float, int, int]] = []
         for ti, tr in enumerate(self._tracks):
             t_tup = (float(tr.bbox.x1), float(tr.bbox.y1), float(tr.bbox.x2), float(tr.bbox.y2))
@@ -130,7 +128,6 @@ class TemporalTracker:
                 d_tup = (float(db.x1), float(db.y1), float(db.x2), float(db.y2))
                 iou = compute_iou(t_tup, d_tup)
                 if iou >= self.iou_threshold:
-                    # Ưu tiên nhẹ nếu cùng mã lớp biển báo
                     bonus = 0.05 if tr.prediction.label_id == dp.label_id else 0.0
                     pairs.append((iou + bonus, ti, di))
 
@@ -146,7 +143,6 @@ class TemporalTracker:
             matched_d.add(di)
             tr = self._tracks[ti]
             db, dp = detections[di]
-            # Làm mượt tọa độ hộp để khung đỡ rung khi xe di chuyển
             tr.bbox = BBox(
                 x1=int(round(a * db.x1 + (1.0 - a) * tr.bbox.x1)),
                 y1=int(round(a * db.y1 + (1.0 - a) * tr.bbox.y1)),
@@ -158,7 +154,6 @@ class TemporalTracker:
             tr.hits += 1
             tr.age = 0
 
-        # Tạo track mới cho các phát hiện chưa khớp
         for di, (db, dp) in enumerate(detections):
             if di not in matched_d:
                 self._tracks.append(
@@ -172,10 +167,8 @@ class TemporalTracker:
                 )
                 self._next_id += 1
 
-        # Xóa các track đã mất dấu quá `max_age` khung hình
         self._tracks = [tr for tr in self._tracks if tr.age <= self.max_age]
 
-        # Chỉ phát ra các biển đã xuất hiện ổn định ở khung hiện tại (age == 0, hits >= min_hits)
         confirmed: list[tuple[BBox, Prediction, int]] = []
         for tr in self._tracks:
             if tr.age == 0 and tr.hits >= self.min_hits:
@@ -232,7 +225,6 @@ def annotate_frame(
             width=stroke_w + 1,
         )
 
-        # Rút gọn tên quá dài để không che kín khung đường phố
         short_name = pred.label_name if len(pred.label_name) <= 32 else pred.label_name[:30].rstrip() + "…"
         label_text = f"[{pred.label_id:02d}] {short_name} • {pred.confidence * 100:.0f}%"
         tb = draw.textbbox((0, 0), label_text, font=font)
@@ -246,7 +238,6 @@ def annotate_frame(
         if ly1 < 38:
             ly1 = min(h - box_h - 2, bbox.y2 + 3)
 
-        # Tránh hai nhãn xếp đè lên nhau khi nhiều biển nằm sát cạnh trên giá long môn
         for _ in range(4):
             rect = (lx1, ly1, lx1 + box_w, ly1 + box_h)
             overlap = any(
@@ -267,7 +258,7 @@ def annotate_frame(
 
     # 3. Thanh trạng thái HUD góc trên trái
     if draw_hud:
-        hud_text = f"FPS: {fps:.1f}  |  Biển xác nhận: {len(detections)}  |  Ứng viên HSV: {raw_candidates_count}"
+        hud_text = f"FPS: {fps:.1f}  |  Biển xác nhận: {len(detections)}  |  Khung YOLO: {raw_candidates_count}"
         tb = draw.textbbox((0, 0), hud_text, font=hud_font)
         hw = tb[2] - tb[0] + 20
         hh = tb[3] - tb[1] + 12
@@ -297,7 +288,6 @@ class CameraFrameResult:
     """Kết quả đầu ra của một khung hình camera/đường phố."""
 
     annotated_bgr: np.ndarray
-    hsv_mask_bgr: np.ndarray | None
     detections: list[CameraDetectionItem] = field(default_factory=list)
     raw_boxes_count: int = 0
     timings_ms: dict[str, float] = field(default_factory=dict)
@@ -307,7 +297,7 @@ class CameraFrameResult:
 
 class CameraFrameProcessor:
     """
-    Bao bọc `TrafficSignPipeline(localizer="hsv_contour")` + lọc ngưỡng tin cậy cao
+    Bao bọc `TrafficSignPipeline(localizer="yolo")` + lọc ngưỡng tin cậy
     + `TemporalTracker` + vẽ khung tiếng Việt cho cả 3 nguồn Camera.
     """
 
@@ -315,20 +305,24 @@ class CameraFrameProcessor:
         self,
         config: dict[str, Any],
         classes_map: dict[int, dict[str, Any]],
+        localizer_name: str | None = None,
+        localizer: BaseLocalizer | None = None,
         classifier_name: str | None = None,
         classifier: BaseClassifier | None = None,
         confidence_threshold: float | None = None,
     ) -> None:
         cam_cfg = config.get("camera", {})
+        loc_key = localizer_name or str(cam_cfg.get("default_localizer", "yolo"))
         clf_key = classifier_name or str(cam_cfg.get("default_classifier", "mobilenetv2"))
         self.confidence_threshold = float(
             confidence_threshold
             if confidence_threshold is not None
-            else cam_cfg.get("confidence_threshold", 0.80)
+            else cam_cfg.get("confidence_threshold", 0.65)
         )
         self.pipeline = TrafficSignPipeline(
             config=config,
-            localizer_name="hsv_contour",
+            localizer_name=loc_key,
+            localizer=localizer,
             classifier_name=clf_key,
             classifier=classifier,
             classes_map=classes_map,
@@ -353,7 +347,6 @@ class CameraFrameProcessor:
         t_start = time.perf_counter()
         pipe_res = self.pipeline.process_frame(frame_bgr, return_intermediates=False)
 
-        # Lọc ứng viên đạt ngưỡng tin cậy cao để triệt nhiễu nền (đèn xe, biển hiệu)
         filtered_pairs: list[tuple[BBox, Prediction]] = [
             (b, p)
             for b, p in zip(pipe_res.boxes, pipe_res.predictions)
@@ -377,14 +370,6 @@ class CameraFrameProcessor:
             draw_hud=draw_hud,
         )
 
-        # Lấy ảnh mặt nạ 3 màu HSV để minh họa trực quan cho người dùng/giảng viên
-        hsv_mask_bgr: np.ndarray | None = None
-        if isinstance(self.pipeline.localizer, HSVContourLocalizer):
-            vis = self.pipeline.localizer.last_debug_masks.get("combined_vis")
-            if vis is not None:
-                hsv_mask_bgr = vis.copy()
-
-        # Cắt ảnh thu nhỏ từng biển đã xác nhận cho danh sách nhật ký
         h, w = frame_bgr.shape[:2]
         items: list[CameraDetectionItem] = []
         for bbox, pred, tid in confirmed:
@@ -393,7 +378,6 @@ class CameraFrameProcessor:
             crop = frame_bgr[y1:y2, x1:x2] if (x2 > x1 and y2 > y1) else frame_bgr
             items.append(CameraDetectionItem(track_id=tid, bbox=bbox, prediction=pred, crop_bgr=crop))
 
-        # Tính IoU trung bình tức thời nếu có khung GT (chế độ giả lập trên tập Test)
         matched_iou_avg: float | None = None
         if gt_boxes and confirmed:
             ious: list[float] = []
@@ -413,7 +397,6 @@ class CameraFrameProcessor:
 
         return CameraFrameResult(
             annotated_bgr=annotated_bgr,
-            hsv_mask_bgr=hsv_mask_bgr,
             detections=items,
             raw_boxes_count=len(pipe_res.boxes),
             timings_ms=timings,
@@ -449,7 +432,6 @@ def build_test_simulation_catalog(
     _, pairs, _ = discover_image_label_pairs(raw_dir)
     rel_lookup = {img_p.relative_to(raw_dir).as_posix(): (img_p, lbl_p) for img_p, lbl_p in pairs.items()}
 
-    # Ưu tiên các khung hình có biển báo rõ (kích thước cạnh >= 36 px) và nhiều biển phong phú
     qualified: list[dict[str, Any]] = []
     for rel_key in test_rels:
         if rel_key not in rel_lookup:
@@ -457,7 +439,6 @@ def build_test_simulation_catalog(
         img_p, lbl_p = rel_lookup[rel_key]
         if lbl_p is None:
             continue
-        # Đọc nhanh kích thước ảnh từ header mà không phải giải nén toàn bộ bằng Pillow
         try:
             with Image.open(img_p) as im:
                 w, h = im.size
@@ -485,8 +466,6 @@ def build_test_simulation_catalog(
     if len(qualified) <= max_frames:
         return qualified
 
-    # Giữ một đoạn khung liên tiếp giàu biển báo nhất để mô phỏng mượt (như đoạn video hành trình)
-    # Tìm cửa sổ độ dài `max_frames` có tổng số biển rõ lớn nhất
     best_start = 0
     best_score = -1
     for i in range(len(qualified) - max_frames + 1):
