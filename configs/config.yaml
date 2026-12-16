@@ -18,6 +18,7 @@ paths:
   figures_dir: "reports/figures"
   tables_dir: "reports/tables"
   sample_images_dir: "data/samples"
+  street_samples_dir: "data/street_samples"
 
 dataset:
   kaggle_slug: "maitam/vietnamese-traffic-signs"

@@ -410,6 +410,46 @@ class CameraFrameProcessor:
 # =============================================================================
 
 
+def _load_bundled_street_samples(
+    config: dict[str, Any],
+    max_frames: int = 40,
+) -> list[dict[str, Any]]:
+    """
+    Nạp bộ khung hình đường phố Test đóng gói sẵn tại `data/street_samples/`
+    (dùng tự động khi triển khai trên Cloud / máy không có sẵn toàn bộ `data/raw/`).
+    """
+    street_dir = resolve_path(config["paths"].get("street_samples_dir", "data/street_samples"))
+    manifest_path = street_dir / "street_manifest.json"
+    if not manifest_path.exists():
+        return []
+    try:
+        items = json.loads(manifest_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+
+    catalog: list[dict[str, Any]] = []
+    for item in items:
+        filename = str(item.get("filename", ""))
+        img_p = street_dir / filename
+        if not filename or not img_p.exists():
+            continue
+        catalog.append(
+            {
+                "key": str(item.get("key", filename)),
+                "filename": filename,
+                "img_path": str(img_p),
+                "width": int(item.get("width", 0)),
+                "height": int(item.get("height", 0)),
+                "num_gt": int(item.get("num_gt", len(item.get("gt_boxes", [])))),
+                "num_clear": int(item.get("num_clear", len(item.get("gt_boxes", [])))),
+                "gt_boxes": list(item.get("gt_boxes", [])),
+            }
+        )
+        if len(catalog) >= max_frames:
+            break
+    return catalog
+
+
 def build_test_simulation_catalog(
     config: dict[str, Any],
     max_frames: int = 40,
@@ -417,17 +457,18 @@ def build_test_simulation_catalog(
     """
     Tuyển chọn chuỗi khung hình đường phố thực tế từ tập TEST gốc (`data/raw/`) theo thứ tự
     tên tệp tăng dần (giữ đúng mạch chuyển động camera hành trình) để giả lập 1-click.
+    Nếu không có `data/raw/` (ví dụ khi deploy lên Cloud), tự động nạp từ `data/street_samples/`.
     """
     raw_dir = resolve_path(config["paths"]["raw_dir"])
     proc_dir = resolve_path(config["paths"]["processed_dir"])
     split_file = proc_dir / "split_images.json"
     if not raw_dir.exists() or not split_file.exists():
-        return []
+        return _load_bundled_street_samples(config, max_frames=max_frames)
 
     split_data = json.loads(split_file.read_text(encoding="utf-8"))
     test_rels: list[str] = sorted(split_data.get("test", []))
     if not test_rels:
-        return []
+        return _load_bundled_street_samples(config, max_frames=max_frames)
 
     _, pairs, _ = discover_image_label_pairs(raw_dir)
     rel_lookup = {img_p.relative_to(raw_dir).as_posix(): (img_p, lbl_p) for img_p, lbl_p in pairs.items()}
@@ -462,6 +503,9 @@ def build_test_simulation_catalog(
                 "gt_boxes": anns,
             }
         )
+
+    if not qualified:
+        return _load_bundled_street_samples(config, max_frames=max_frames)
 
     if len(qualified) <= max_frames:
         return qualified
